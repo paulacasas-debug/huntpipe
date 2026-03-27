@@ -1,0 +1,3288 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HuntPipe — Pipeline de Ventas</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0f0f11;
+  --bg2: #171719;
+  --bg3: #1e1e22;
+  --bg4: #252529;
+  --border: rgba(255,255,255,0.07);
+  --border2: rgba(255,255,255,0.12);
+  --text: #f0f0f0;
+  --text2: #9e9ea8;
+  --text3: #6a6a75;
+  --accent: #6366f1;
+  --accent2: #818cf8;
+  --green: #22c55e;
+  --green-bg: rgba(34,197,94,0.1);
+  --amber: #f59e0b;
+  --amber-bg: rgba(245,158,11,0.1);
+  --red: #ef4444;
+  --red-bg: rgba(239,68,68,0.1);
+  --blue: #3b82f6;
+  --blue-bg: rgba(59,130,246,0.1);
+  --purple: #a855f7;
+  --purple-bg: rgba(168,85,247,0.1);
+  --radius: 10px;
+  --radius-lg: 16px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* LAYOUT */
+.app { display: flex; min-height: 100vh; }
+.sidebar {
+  width: 220px;
+  background: var(--bg2);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  padding: 20px 0;
+  position: fixed;
+  height: 100vh;
+  z-index: 100;
+}
+.main { margin-left: 220px; flex: 1; padding: 28px 32px; }
+
+/* SIDEBAR */
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 20px 24px;
+  font-weight: 600;
+  font-size: 16px;
+}
+.logo-icon {
+  width: 28px; height: 28px;
+  background: var(--accent);
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px;
+}
+.nav-section {
+  padding: 6px 12px;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text3);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-top: 12px;
+}
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 20px;
+  color: var(--text2);
+  cursor: pointer;
+  transition: all 0.15s;
+  font-size: 13.5px;
+  border-left: 2px solid transparent;
+  margin: 1px 0;
+}
+.nav-item:hover { color: var(--text); background: var(--bg3); }
+.nav-item.active { color: var(--text); background: var(--bg3); border-left-color: var(--accent); }
+.nav-icon { font-size: 15px; width: 18px; text-align: center; }
+.user-section {
+  margin-top: auto;
+  padding: 16px 20px;
+  border-top: 1px solid var(--border);
+}
+.user-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.avatar {
+  width: 32px; height: 32px;
+  border-radius: 50%;
+  background: var(--accent);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+.user-info { flex: 1; min-width: 0; }
+.user-name { font-size: 13px; font-weight: 500; }
+.user-role { font-size: 11px; color: var(--text3); }
+.role-badge {
+  font-size: 10px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-weight: 500;
+}
+.role-hunter { background: var(--blue-bg); color: var(--blue); }
+.role-lider { background: var(--purple-bg); color: var(--purple); }
+
+/* PAGES */
+.page { display: none; }
+.page.active { display: block; }
+
+/* HEADER */
+.page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 24px;
+}
+.page-title { font-size: 22px; font-weight: 600; }
+.page-sub { font-size: 13px; color: var(--text3); margin-top: 2px; }
+
+/* BUTTONS */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 16px;
+  border-radius: var(--radius);
+  font-size: 13.5px;
+  font-weight: 500;
+  cursor: pointer;
+  border: none;
+  transition: all 0.15s;
+  font-family: inherit;
+}
+.btn-primary {
+  background: var(--accent);
+  color: white;
+}
+.btn-primary:hover { background: #5254e0; }
+.btn-ghost {
+  background: var(--bg3);
+  color: var(--text2);
+  border: 1px solid var(--border);
+}
+.btn-ghost:hover { color: var(--text); border-color: var(--border2); }
+.btn-success {
+  background: var(--green-bg);
+  color: var(--green);
+  border: 1px solid rgba(34,197,94,0.2);
+}
+.btn-success:hover { background: rgba(34,197,94,0.18); }
+.btn-sm { padding: 5px 10px; font-size: 12px; }
+.btn-icon { width: 32px; height: 32px; padding: 0; display: flex; align-items: center; justify-content: center; border-radius: 8px; }
+
+/* CARDS */
+.card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+}
+.card-sm { padding: 16px; }
+
+/* METRIC CARDS */
+.metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+  margin-bottom: 24px;
+}
+.metric-card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 18px 20px;
+}
+.metric-label { font-size: 12px; color: var(--text3); font-weight: 500; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 8px; }
+.metric-value { font-size: 28px; font-weight: 600; line-height: 1; }
+.metric-change { font-size: 12px; margin-top: 6px; }
+.metric-up { color: var(--green); }
+.metric-down { color: var(--red); }
+.metric-neutral { color: var(--text3); }
+
+/* PIPELINE BOARD */
+.pipeline-board {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+  margin-bottom: 24px;
+}
+.pipeline-col {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 16px;
+  min-height: 400px;
+}
+.col-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+.col-title {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 500;
+  font-size: 13px;
+}
+.col-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+}
+.col-count {
+  font-size: 11px;
+  padding: 2px 7px;
+  border-radius: 20px;
+  font-weight: 500;
+}
+.stage-prospecto .col-dot { background: var(--text3); }
+.stage-prospecto .col-count { background: var(--bg4); color: var(--text3); }
+.stage-contactado .col-dot { background: var(--blue); }
+.stage-contactado .col-count { background: var(--blue-bg); color: var(--blue); }
+.stage-negociacion .col-dot { background: var(--amber); }
+.stage-negociacion .col-count { background: var(--amber-bg); color: var(--amber); }
+.stage-cerrado .col-dot { background: var(--green); }
+.stage-cerrado .col-count { background: var(--green-bg); color: var(--green); }
+
+/* OPP CARDS */
+.opp-card {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 13px;
+  margin-bottom: 8px;
+  cursor: pointer;
+  transition: all 0.15s;
+  position: relative;
+}
+.opp-card:hover { border-color: var(--border2); background: var(--bg4); }
+.opp-name { font-weight: 500; font-size: 13.5px; margin-bottom: 6px; }
+.opp-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.opp-date { font-size: 11px; color: var(--text3); }
+.opp-actions {
+  display: flex;
+  gap: 5px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+.opp-hunter { font-size: 11px; color: var(--text2); }
+.urgency-high { border-left: 3px solid var(--red); }
+.urgency-med  { border-left: 3px solid var(--amber); }
+
+/* FUNNEL VISUAL */
+.funnel-wrap {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  height: 140px;
+  margin: 16px 0;
+}
+.funnel-bar-wrap {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  height: 100%;
+  justify-content: flex-end;
+}
+.funnel-bar {
+  width: 100%;
+  border-radius: 6px 6px 0 0;
+  transition: height 0.5s ease;
+  position: relative;
+  min-height: 20px;
+}
+.funnel-label { font-size: 11px; color: var(--text3); text-align: center; }
+.funnel-val { font-size: 13px; font-weight: 600; text-align: center; }
+
+/* HUNTER TABLE */
+.hunter-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.hunter-table th {
+  font-size: 11px;
+  color: var(--text3);
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: 0 12px 12px;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+}
+.hunter-table td {
+  padding: 12px;
+  border-bottom: 1px solid var(--border);
+  font-size: 13px;
+  vertical-align: middle;
+}
+.hunter-table tr:last-child td { border-bottom: none; }
+.hunter-table tr:hover td { background: var(--bg3); }
+.progress-bar {
+  height: 6px;
+  background: var(--bg4);
+  border-radius: 3px;
+  overflow: hidden;
+  width: 80px;
+}
+.progress-fill {
+  height: 100%;
+  border-radius: 3px;
+  transition: width 0.4s ease;
+}
+
+/* ALERTS */
+.alerts-list { display: flex; flex-direction: column; gap: 10px; }
+.alert-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 13px 16px;
+  border-radius: var(--radius);
+  border: 1px solid;
+}
+.alert-red    { background: var(--red-bg);   border-color: rgba(239,68,68,0.2); }
+.alert-amber  { background: var(--amber-bg); border-color: rgba(245,158,11,0.2); }
+.alert-blue   { background: var(--blue-bg);  border-color: rgba(59,130,246,0.2); }
+.alert-icon { font-size: 16px; margin-top: 1px; }
+.alert-title { font-size: 13px; font-weight: 500; }
+.alert-desc  { font-size: 12px; color: var(--text2); margin-top: 2px; }
+
+/* MODAL */
+.modal-overlay {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.6);
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s;
+}
+.modal-overlay.open { opacity: 1; pointer-events: all; }
+.modal {
+  background: var(--bg2);
+  border: 1px solid var(--border2);
+  border-radius: var(--radius-lg);
+  padding: 28px;
+  width: 100%;
+  max-width: 440px;
+  transform: translateY(12px);
+  transition: transform 0.25s;
+}
+.modal-overlay.open .modal { transform: translateY(0); }
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 22px;
+}
+.modal-title { font-size: 18px; font-weight: 600; }
+.modal-close { font-size: 18px; cursor: pointer; color: var(--text3); line-height: 1; }
+.modal-close:hover { color: var(--text); }
+
+/* FORM */
+.form-group { margin-bottom: 16px; }
+.form-label { display: block; font-size: 12px; font-weight: 500; color: var(--text2); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.06em; }
+.form-input, .form-select {
+  width: 100%;
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--text);
+  padding: 10px 12px;
+  font-size: 14px;
+  font-family: inherit;
+  transition: border-color 0.15s;
+  outline: none;
+  appearance: none;
+}
+.form-input:focus, .form-select:focus { border-color: var(--accent); }
+.form-select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2 4l4 4 4-4' fill='none' stroke='%236a6a75' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; background-size: 12px; padding-right: 32px; }
+
+/* TABS */
+.tabs {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  background: var(--bg3);
+  border-radius: 10px;
+  width: fit-content;
+  margin-bottom: 24px;
+}
+.tab-item {
+  padding: 7px 16px;
+  border-radius: 7px;
+  font-size: 13px;
+  cursor: pointer;
+  color: var(--text2);
+  transition: all 0.15s;
+  font-weight: 500;
+}
+.tab-item.active { background: var(--bg2); color: var(--text); }
+
+/* COVERAGE INDICATOR */
+.coverage-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 600;
+}
+.cov-good  { background: var(--green-bg); color: var(--green); }
+.cov-warn  { background: var(--amber-bg); color: var(--amber); }
+.cov-bad   { background: var(--red-bg);   color: var(--red); }
+
+/* INLINE REMINDER */
+.reminder-inline {
+  display: none;
+  align-items: center;
+  gap: 6px;
+  margin: 6px 0 2px;
+  padding: 6px 8px;
+  background: var(--purple-bg);
+  border: 1px solid rgba(168,85,247,0.2);
+  border-radius: 6px;
+  font-size: 11px;
+  color: var(--purple);
+}
+.reminder-inline.visible { display: flex; }
+.reminder-inline .ri-text { flex: 1; font-weight: 500; }
+.reminder-inline .ri-remove { cursor: pointer; color: var(--text3); margin-left: 2px; font-size: 14px; line-height: 1; }
+.reminder-inline .ri-remove:hover { color: var(--text); }
+
+/* TIMER CHIP */
+.timer-chip {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin: 6px 0 4px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  width: fit-content;
+}
+.timer-chip.timer-ok   { background: var(--green-bg);  color: var(--green);  border: 1px solid rgba(34,197,94,0.2); }
+.timer-chip.timer-warn { background: var(--amber-bg); color: var(--amber); border: 1px solid rgba(245,158,11,0.2); }
+.timer-chip.timer-crit { background: var(--red-bg);   color: var(--red);   border: 1px solid rgba(239,68,68,0.2); }
+
+/* REMINDER CARDS */
+.reminder-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  transition: all 0.15s;
+}
+.reminder-card:hover { border-color: var(--border2); }
+.reminder-card.urgente { border-left: 3px solid var(--red); }
+.reminder-left {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  min-width: 44px;
+}
+.reminder-time {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text2);
+  font-family: 'DM Mono', monospace;
+}
+.reminder-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+}
+.reminder-body { flex: 1; min-width: 0; }
+.reminder-nombre { font-weight: 600; font-size: 14px; margin-bottom: 3px; }
+.reminder-nota { font-size: 12px; color: var(--text2); margin-bottom: 6px; line-height: 1.4; }
+.reminder-meta { display: flex; align-items: center; gap: 8px; }
+.reminder-actions { display: flex; flex-direction: column; gap: 5px; flex-shrink: 0; }
+.mobile-fab {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: none;
+  cursor: pointer;
+  font-size: 24px;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 20px rgba(99,102,241,0.4);
+  z-index: 200;
+}
+
+/* GRIDS */
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.three-col { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
+
+/* SECTION TITLE */
+.section-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text2);
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* RANK */
+.rank-num {
+  width: 20px; height: 20px;
+  background: var(--bg4);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text3);
+}
+.rank-num.gold   { background: rgba(245,158,11,0.2); color: var(--amber); }
+.rank-num.silver { background: rgba(148,163,184,0.15); color: #94a3b8; }
+.rank-num.bronze { background: rgba(205,127,50,0.15); color: #cd7f32; }
+
+/* AI SUGGESTION */
+.ai-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  background: var(--purple-bg);
+  border: 1px solid rgba(168,85,247,0.2);
+  border-radius: 20px;
+  font-size: 12px;
+  color: var(--purple);
+  cursor: pointer;
+}
+
+/* RESPONSIVE */
+@media (max-width: 900px) {
+  .sidebar { width: 60px; }
+  .sidebar .nav-item span, .sidebar .logo span, .sidebar .user-info { display: none; }
+  .sidebar .logo { justify-content: center; padding: 0 0 24px; }
+  .sidebar .nav-item { justify-content: center; padding: 10px; }
+  .main { margin-left: 60px; padding: 20px 16px; }
+  .metrics-grid { grid-template-columns: repeat(2, 1fr); }
+  .pipeline-board { grid-template-columns: 1fr 1fr; }
+  .two-col { grid-template-columns: 1fr; }
+  .mobile-fab { display: flex; }
+}
+@media (max-width: 600px) {
+  .sidebar { display: none; }
+  .main { margin-left: 0; padding: 16px; }
+  .pipeline-board { grid-template-columns: 1fr; }
+  .metrics-grid { grid-template-columns: 1fr 1fr; }
+}
+</style>
+</head>
+<body>
+
+<div class="app">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="logo">
+      <div class="logo-icon">⚡</div>
+      <span>HuntPipe</span>
+    </div>
+
+    <div class="nav-section">Hunter</div>
+    <div class="nav-item active" onclick="showPage('hunter-pipeline')">
+      <span class="nav-icon">🏹</span><span>Mi Pipeline</span>
+    </div>
+    <div class="nav-item" onclick="showPage('hunter-activity')">
+      <span class="nav-icon">📋</span><span>Actividad</span>
+    </div>
+    <div class="nav-item" onclick="showPage('hunter-recordatorios')">
+      <span class="nav-icon">🔔</span><span>Recordatorios</span>
+    </div>
+    <div class="nav-item" onclick="showPage('hunter-handoff')">
+      <span class="nav-icon">🤝</span><span>Handoff</span>
+    </div>
+
+    <div class="nav-section">Líder</div>
+    <div class="nav-item" onclick="showPage('lider-dashboard')">
+      <span class="nav-icon">📊</span><span>Dashboard</span>
+    </div>
+    <div class="nav-item" onclick="showPage('lider-equipo')">
+      <span class="nav-icon">👥</span><span>Equipo</span>
+    </div>
+    <div class="nav-item" onclick="showPage('lider-alertas')">
+      <span class="nav-icon">🔔</span><span>Alertas <span id="alert-badge" style="background:var(--red);color:white;border-radius:10px;padding:1px 5px;font-size:10px;margin-left:2px;">3</span></span>
+    </div>
+    <div class="nav-item" onclick="showPage('lider-pipelines')">
+      <span class="nav-icon">🔍</span><span>Pipeline hunters</span>
+    </div>
+    <div class="nav-item" onclick="showPage('lider-handoff')">
+      <span class="nav-icon">🤝</span><span>Handoff equipo</span>
+    </div>
+
+    <div class="user-section">
+      <div class="user-card">
+        <div class="avatar">PC</div>
+        <div class="user-info">
+          <div class="user-name">Paula Casas</div>
+          <div class="user-role">Hunter · BG Zona Norte</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="main">
+
+    <!-- ===================== PAGE: HUNTER PIPELINE ===================== -->
+    <div class="page active" id="page-hunter-pipeline">
+      <div class="page-header">
+        <div>
+          <div class="page-title">Mi Pipeline</div>
+          <div class="page-sub">Semana del 24 al 28 de Marzo</div>
+        </div>
+        <div style="display:flex;gap:10px;align-items:center">
+          <div class="ai-chip" onclick="showAISuggestions()">✨ Ver sugerencias IA</div>
+          <button class="btn btn-primary" onclick="openModal('modal-add')">
+            ＋ Agregar oportunidad
+          </button>
+        </div>
+      </div>
+
+      <!-- Pipeline widget -->
+      <div class="card" style="margin-bottom:20px;display:flex;align-items:center;gap:24px;padding:16px 24px;">
+        <div style="flex:1">
+          <div style="font-size:12px;color:var(--text3);margin-bottom:4px;text-transform:uppercase;letter-spacing:0.06em;font-weight:500">Pipeline del mes</div>
+          <div style="display:flex;align-items:baseline;gap:8px">
+            <span style="font-size:28px;font-weight:700;color:var(--amber)" id="my-coverage">13</span>
+            <span style="font-size:13px;color:var(--text3)">de 60 restaurantes</span>
+          </div>
+        </div>
+        <div style="flex:2">
+          <div style="display:flex;justify-content:space-between;margin-bottom:6px;font-size:12px;color:var(--text3)">
+            <span>13 en pipeline · meta individual 60</span><span>Faltan 47 para tu meta</span>
+          </div>
+          <div style="height:10px;background:var(--bg4);border-radius:5px;overflow:hidden">
+            <div style="height:100%;width:22%;background:linear-gradient(90deg,var(--red),var(--amber));border-radius:5px;"></div>
+          </div>
+        </div>
+        <div style="text-align:center">
+          <div class="coverage-badge cov-bad">🚨 Crítico</div>
+          <div style="font-size:11px;color:var(--text3);margin-top:6px">Faltan 47 restaurantes</div>
+        </div>
+      </div>
+
+      <!-- Kanban Board -->
+      <div class="pipeline-board">
+        <!-- Prospecto -->
+        <div class="pipeline-col stage-prospecto">
+          <div class="col-header">
+            <div class="col-title">
+              <div class="col-dot"></div>
+              Prospecto
+            </div>
+            <div class="col-count">4</div>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;padding:5px 8px;background:var(--red-bg);border-radius:7px;border:1px solid rgba(239,68,68,0.15)">
+            <span style="font-size:10px;color:var(--text3);font-weight:500">Rechazos</span>
+            <span id="rej-pp-pct" style="font-size:12px;font-weight:700;color:var(--red)">8%</span>
+            <span id="rej-pp-num" style="font-size:10px;color:var(--text3)">1 de 13</span>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;padding:5px 8px;background:var(--accent);border-radius:7px;opacity:0.85">
+            <span style="font-size:10px;color:white;font-weight:500">Nuevos hoy</span>
+            <div style="display:flex;gap:3px;align-items:center" id="new-p-dots">
+              <div style="width:7px;height:7px;border-radius:50%;background:white;opacity:0.4;border:1.5px solid white"></div>
+              <div style="width:7px;height:7px;border-radius:50%;background:white;opacity:0.4;border:1.5px solid white"></div>
+              <div style="width:7px;height:7px;border-radius:50%;background:white;opacity:0.4;border:1.5px solid white"></div>
+            </div>
+            <span id="new-p-num" style="font-size:11px;font-weight:700;color:white">0 / 3</span>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;padding:5px 8px;background:var(--bg4);border-radius:7px">
+            <span style="font-size:10px;color:var(--text3);font-weight:500">Meta hoy</span>
+            <div style="display:flex;gap:3px;align-items:center" id="cd-p-dots"></div>
+            <span id="cd-p-num" style="font-size:11px;font-weight:700"></span>
+          </div>
+          <div id="col-prospecto">
+            <div class="opp-card" data-added="3" onclick="openOpp(1)">
+              <div class="opp-name">Restaurante La Fogata</div>
+              <div class="opp-meta">
+                <span class="opp-date">📅 15 Apr</span>
+                <span class="opp-hunter" style="background:var(--accent);color:white;padding:1px 6px;border-radius:4px;font-weight:600">P1</span>
+              </div>
+              <div class="timer-chip" data-days="6"></div>
+              <div class="opp-actions">
+                <button class="btn btn-ghost btn-sm" onclick="event.stopPropagation();avanzarEtapa(1)">▶ Avanzar</button>
+                <button class="btn btn-sm" style="background:var(--red-bg);color:var(--red);border:1px solid rgba(239,68,68,0.2)" onclick="event.stopPropagation();rechazarLead(this)">✕ Rechazado</button>
+              </div>
+            </div>
+            <div class="opp-card" data-added="8" onclick="openOpp(2)">
+              <div class="opp-name">El Rancho Parrilla</div>
+              <div class="opp-meta">
+                <span class="opp-date">📅 20 Apr</span>
+                <span class="opp-hunter" style="background:var(--amber);color:white;padding:1px 6px;border-radius:4px;font-weight:600">P0</span>
+              </div>
+              <div class="timer-chip" data-days="5"></div>
+              <div class="opp-actions">
+                <button class="btn btn-ghost btn-sm" onclick="event.stopPropagation();avanzarEtapa(2)">▶ Avanzar</button>
+                <button class="btn btn-sm" style="background:var(--red-bg);color:var(--red);border:1px solid rgba(239,68,68,0.2)" onclick="event.stopPropagation();rechazarLead(this)">✕ Rechazado</button>
+              </div>
+            </div>
+            <div class="opp-card" data-added="15" onclick="openOpp(3)">
+              <div class="opp-name">Asado & Grill Carbón</div>
+              <div class="opp-meta">
+                <span class="opp-date">📅 22 Apr</span>
+                <span class="opp-hunter" style="background:var(--accent);color:white;padding:1px 6px;border-radius:4px;font-weight:600">P1</span>
+              </div>
+              <div class="timer-chip" data-days="3"></div>
+              <div class="opp-actions">
+                <button class="btn btn-ghost btn-sm" onclick="event.stopPropagation();avanzarEtapa(3)">▶ Avanzar</button>
+                <button class="btn btn-sm" style="background:var(--red-bg);color:var(--red);border:1px solid rgba(239,68,68,0.2)" onclick="event.stopPropagation();rechazarLead(this)">✕ Rechazado</button>
+              </div>
+            </div>
+            <div class="opp-card urgency-high" data-added="26" onclick="openOpp(7)">
+              <div class="opp-name">Café & Bistró Central</div>
+              <div class="opp-meta">
+                <span class="opp-date" style="color:var(--red)">📅 28 Mar ❗</span>
+                <span class="opp-hunter" style="background:var(--amber);color:white;padding:1px 6px;border-radius:4px;font-weight:600">P0</span>
+              </div>
+              <div class="timer-chip" data-days="1"></div>
+              <div class="opp-actions">
+                <button class="btn btn-ghost btn-sm" onclick="event.stopPropagation();avanzarEtapa(7)">▶ Avanzar</button>
+                <button class="btn btn-sm" style="background:var(--red-bg);color:var(--red);border:1px solid rgba(239,68,68,0.2)" onclick="event.stopPropagation();rechazarLead(this)">✕ Rechazado</button>
+              </div>
+            </div>
+          </div>
+          <button class="btn btn-ghost btn-sm" style="width:100%;margin-top:8px;justify-content:center" onclick="openModal('modal-add')">+ Agregar</button>
+        </div>
+
+        <!-- Contactado -->
+        <div class="pipeline-col stage-contactado">
+          <div class="col-header">
+            <div class="col-title">
+              <div class="col-dot"></div>
+              Contactado
+            </div>
+            <div class="col-count">3</div>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;padding:5px 8px;background:var(--red-bg);border-radius:7px;border:1px solid rgba(239,68,68,0.15)">
+            <span style="font-size:10px;color:var(--text3);font-weight:500">Rechazos</span>
+            <span id="rej-p-pct" style="font-size:12px;font-weight:700;color:var(--red)">12%</span>
+            <span id="rej-p-num" style="font-size:10px;color:var(--text3)">2 de 16</span>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;padding:5px 8px;background:var(--blue);border-radius:7px;opacity:0.85">
+            <span style="font-size:10px;color:white;font-weight:500">Nuevos hoy</span>
+            <div style="display:flex;gap:3px;align-items:center" id="new-c-dots">
+              <div style="width:7px;height:7px;border-radius:50%;background:white;border:1.5px solid white"></div>
+              <div style="width:7px;height:7px;border-radius:50%;background:white;border:1.5px solid white"></div>
+              <div style="width:7px;height:7px;border-radius:50%;background:white;opacity:0.4;border:1.5px solid white"></div>
+            </div>
+            <span id="new-c-num" style="font-size:11px;font-weight:700;color:white">2 / 3</span>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;padding:5px 8px;background:var(--bg4);border-radius:7px">
+            <span style="font-size:10px;color:var(--text3);font-weight:500">Meta hoy</span>
+            <div style="display:flex;gap:3px;align-items:center" id="cd-c-dots"></div>
+            <span id="cd-c-num" style="font-size:11px;font-weight:700"></span>
+          </div>
+          <div id="col-contactado">
+            <div class="opp-card urgency-med" data-added="5" onclick="openOpp(4)">
+              <div class="opp-name">Taberna El Sabor</div>
+              <div class="opp-meta">
+                <span class="opp-date">📅 10 Apr</span>
+                <span class="opp-hunter" style="background:var(--accent);color:white;padding:1px 6px;border-radius:4px;font-weight:600">P1</span>
+              </div>
+              <div class="timer-chip" data-days="5"></div>
+              <div class="opp-actions">
+                <button class="btn btn-ghost btn-sm" onclick="event.stopPropagation();avanzarEtapa(4)">▶ Avanzar</button>
+                <button class="btn btn-sm" style="background:var(--red-bg);color:var(--red);border:1px solid rgba(239,68,68,0.2)" onclick="event.stopPropagation();rechazarLead(this)">✕ Rechazado</button>
+                <button class="btn btn-success btn-sm" onclick="event.stopPropagation();cerrarNegocio(4)">✓ Cerrar</button>
+              </div>
+            </div>
+            <div class="opp-card" data-added="12" onclick="openOpp(5)">
+              <div class="opp-name">Fonda Doña Rosa</div>
+              <div class="opp-meta">
+                <span class="opp-date">📅 18 Apr</span>
+                <span class="opp-hunter" style="background:var(--amber);color:white;padding:1px 6px;border-radius:4px;font-weight:600">P0</span>
+              </div>
+              <div class="timer-chip" data-days="4"></div>
+              <div class="opp-actions">
+                <button class="btn btn-ghost btn-sm" onclick="event.stopPropagation();avanzarEtapa(5)">▶ Avanzar</button>
+                <button class="btn btn-sm" style="background:var(--red-bg);color:var(--red);border:1px solid rgba(239,68,68,0.2)" onclick="event.stopPropagation();rechazarLead(this)">✕ Rechazado</button>
+                <button class="btn btn-success btn-sm" onclick="event.stopPropagation();cerrarNegocio(5)">✓ Cerrar</button>
+              </div>
+            </div>
+            <div class="opp-card" data-added="20" onclick="openOpp(8)">
+              <div class="opp-name">La Terraza Gourmet</div>
+              <div class="opp-meta">
+                <span class="opp-date">📅 25 Apr</span>
+                <span class="opp-hunter" style="background:var(--accent);color:white;padding:1px 6px;border-radius:4px;font-weight:600">P1</span>
+              </div>
+              <div class="timer-chip" data-days="2"></div>
+              <div class="opp-actions">
+                <button class="btn btn-ghost btn-sm" onclick="event.stopPropagation();avanzarEtapa(8)">▶ Avanzar</button>
+                <button class="btn btn-sm" style="background:var(--red-bg);color:var(--red);border:1px solid rgba(239,68,68,0.2)" onclick="event.stopPropagation();rechazarLead(this)">✕ Rechazado</button>
+                <button class="btn btn-success btn-sm" onclick="event.stopPropagation();cerrarNegocio(8)">✓ Cerrar</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Negociación -->
+        <div class="pipeline-col stage-negociacion">
+          <div class="col-header">
+            <div class="col-title">
+              <div class="col-dot"></div>
+              Negociación
+            </div>
+            <div class="col-count">2</div>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;padding:5px 8px;background:var(--red-bg);border-radius:7px;border:1px solid rgba(239,68,68,0.15)">
+            <span style="font-size:10px;color:var(--text3);font-weight:500">Rechazos</span>
+            <span id="rej-c-pct" style="font-size:12px;font-weight:700;color:var(--red)">22%</span>
+            <span id="rej-c-num" style="font-size:10px;color:var(--text3)">2 de 9</span>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;padding:5px 8px;background:var(--bg4);border-radius:7px">
+            <span style="font-size:10px;color:var(--text3);font-weight:500">Meta hoy</span>
+            <div style="display:flex;gap:3px;align-items:center" id="cd-n-dots"></div>
+            <span id="cd-n-num" style="font-size:11px;font-weight:700"></span>
+          </div>
+          <div id="col-negociacion">
+            <div class="opp-card" onclick="openOpp(6)">
+              <div class="opp-name">Restaurante El Bucanero</div>
+              <div class="opp-meta">
+                <span class="opp-date">📅 5 Apr</span>
+                <span class="opp-hunter" style="background:var(--amber);color:white;padding:1px 6px;border-radius:4px;font-weight:600">P0</span>
+              </div>
+              <div id="reminder-6" class="reminder-inline"></div>
+              <div class="opp-actions">
+                <button class="btn btn-ghost btn-sm" onclick="event.stopPropagation();avanzarEtapa(6)">▶ Avanzar</button>
+                <button class="btn btn-ghost btn-sm" onclick="event.stopPropagation();abrirRecordatorio(6,'Restaurante El Bucanero')">🔔 Recordatorio</button>
+                <button class="btn btn-success btn-sm" onclick="event.stopPropagation();cerrarNegocio(6)">✓ Cerrar</button>
+              </div>
+            </div>
+            <div class="opp-card" onclick="openOpp(9)">
+              <div class="opp-name">Sazón de la Abuela</div>
+              <div class="opp-meta">
+                <span class="opp-date">📅 8 Apr</span>
+                <span class="opp-hunter" style="background:var(--accent);color:white;padding:1px 6px;border-radius:4px;font-weight:600">P1</span>
+              </div>
+              <div id="reminder-9" class="reminder-inline"></div>
+              <div class="opp-actions">
+                <button class="btn btn-ghost btn-sm" onclick="event.stopPropagation();avanzarEtapa(9)">▶ Avanzar</button>
+                <button class="btn btn-ghost btn-sm" onclick="event.stopPropagation();abrirRecordatorio(9,'Sazón de la Abuela')">🔔 Recordatorio</button>
+                <button class="btn btn-success btn-sm" onclick="event.stopPropagation();cerrarNegocio(9)">✓ Cerrar</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Cerrado -->
+        <div class="pipeline-col stage-cerrado">
+          <div class="col-header">
+            <div class="col-title">
+              <div class="col-dot"></div>
+              Cerrado
+            </div>
+            <div class="col-count" id="cerrado-count">1</div>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;padding:5px 8px;background:var(--bg4);border-radius:7px">
+            <span style="font-size:10px;color:var(--text3);font-weight:500">Meta mes</span>
+            <span id="cd-z-num" style="font-size:11px;font-weight:700;color:var(--red)">-19</span>
+            <span style="font-size:11px;color:var(--text3)">/ 20</span>
+          </div>
+          <div id="col-cerrado">
+            <div class="opp-card" style="border-color:rgba(34,197,94,0.2)">
+              <div class="opp-name" style="color:var(--green)">✓ Restaurante La Brasa</div>
+              <div class="opp-meta">
+                <span class="opp-date">Cerrado 22 Mar</span>
+                <span class="opp-hunter" style="color:var(--green);background:var(--green-bg);padding:1px 6px;border-radius:4px;font-weight:600">P1</span>
+              </div>
+              <!-- Inicio operación -->
+              <div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border)">
+                <div style="font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:5px;font-weight:500">Inicio de operación</div>
+                <div style="display:flex;align-items:center;gap:6px">
+                  <input type="date" class="form-input" value="2025-03-26" style="font-size:11px;padding:5px 8px;flex:1" onchange="actualizarInicioOp(this,'Restaurante La Brasa')">
+                </div>
+                <button class="btn btn-ghost btn-sm" style="width:100%;margin-top:7px;justify-content:center;gap:5px;font-size:11px;color:#4285f4;border-color:rgba(66,133,244,0.25)" onclick="event.stopPropagation();abrirHandoffDesdecierre('Restaurante La Brasa', this.closest('.opp-card').querySelector('input').value)">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M19 4h-1V2h-2v2H8V2H6v2H5c-1.11 0-1.99.9-1.99 2L3 20c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V9h14v11z"/></svg>
+                  Agendar Handoff en Google Calendar
+                </button>
+              </div>
+            </div>
+          </div>
+          <div id="col-cerrado-total" style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border);font-size:12px;color:var(--text3);text-align:center">
+            Total mes: <strong style="color:var(--green)">8 activaciones · 9 pts</strong> / 20 meta
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================== PAGE: HUNTER ACTIVITY ===================== -->
+    <div class="page" id="page-hunter-activity">
+      <div class="page-header">
+        <div>
+          <div class="page-title">Mi Actividad</div>
+          <div class="page-sub">Marzo 2025 vs Febrero 2025</div>
+        </div>
+      </div>
+
+      <!-- BLOQUE 1: ALIMENTAR PIPELINE -->
+      <div style="margin-bottom:8px;font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:0.08em;padding:0 2px">🏹 Alimentar pipeline — Restaurantes ingresados</div>
+      <div class="metrics-grid" style="margin-bottom:20px">
+        <div class="metric-card">
+          <div class="metric-label">Pipeline este mes</div>
+          <div class="metric-value" style="color:var(--green)">65</div>
+          <div class="metric-change metric-up">↑ +5 vs feb (60)</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Pipeline mes anterior</div>
+          <div class="metric-value" style="color:var(--text3)">60</div>
+          <div class="metric-change metric-neutral">Febrero 2025</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Promedio diario</div>
+          <div class="metric-value">3.1</div>
+          <div class="metric-change metric-up">↑ vs 2.9 feb</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Crecimiento</div>
+          <div class="metric-value" style="color:var(--green)">+8%</div>
+          <div class="metric-change metric-up">↑ vs mes anterior</div>
+        </div>
+      </div>
+
+      <!-- Gráfico prospectos mes vs mes -->
+      <div class="card" style="margin-bottom:20px">
+        <div class="section-title">📥 Prospectos ingresados — semana a semana</div>
+        <div style="display:flex;gap:4px;align-items:flex-end;height:110px;margin-bottom:8px">
+          <!-- Sem 1 -->
+          <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;justify-content:flex-end;height:100%">
+            <div style="width:100%;display:flex;gap:2px;align-items:flex-end;justify-content:center;height:100%">
+              <div style="flex:1;background:var(--bg4);border-radius:3px 3px 0 0;height:30%"></div>
+              <div style="flex:1;background:var(--accent);border-radius:3px 3px 0 0;height:40%;opacity:0.85"></div>
+            </div>
+            <div style="font-size:10px;color:var(--text3)">Sem 1</div>
+          </div>
+          <!-- Sem 2 -->
+          <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;justify-content:flex-end;height:100%">
+            <div style="width:100%;display:flex;gap:2px;align-items:flex-end;justify-content:center;height:100%">
+              <div style="flex:1;background:var(--bg4);border-radius:3px 3px 0 0;height:40%"></div>
+              <div style="flex:1;background:var(--accent);border-radius:3px 3px 0 0;height:55%;opacity:0.85"></div>
+            </div>
+            <div style="font-size:10px;color:var(--text3)">Sem 2</div>
+          </div>
+          <!-- Sem 3 -->
+          <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;justify-content:flex-end;height:100%">
+            <div style="width:100%;display:flex;gap:2px;align-items:flex-end;justify-content:center;height:100%">
+              <div style="flex:1;background:var(--bg4);border-radius:3px 3px 0 0;height:25%"></div>
+              <div style="flex:1;background:var(--accent);border-radius:3px 3px 0 0;height:70%;opacity:0.85"></div>
+            </div>
+            <div style="font-size:10px;color:var(--text3)">Sem 3</div>
+          </div>
+          <!-- Sem 4 -->
+          <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;justify-content:flex-end;height:100%">
+            <div style="width:100%;display:flex;gap:2px;align-items:flex-end;justify-content:center;height:100%">
+              <div style="flex:1;background:var(--bg4);border-radius:3px 3px 0 0;height:5%;opacity:0.4"></div>
+              <div style="flex:1;background:var(--accent);border-radius:3px 3px 0 0;height:10%;opacity:0.4;border:1px dashed var(--accent)"></div>
+            </div>
+            <div style="font-size:10px;color:var(--text3)">Sem 4*</div>
+          </div>
+        </div>
+        <div style="display:flex;gap:16px;justify-content:center;font-size:11px;color:var(--text3)">
+          <span style="display:flex;align-items:center;gap:5px"><span style="width:10px;height:10px;background:var(--bg4);border-radius:2px;display:inline-block"></span>Feb 2025</span>
+          <span style="display:flex;align-items:center;gap:5px"><span style="width:10px;height:10px;background:var(--accent);border-radius:2px;display:inline-block"></span>Mar 2025</span>
+          <span style="color:var(--text3)">* proyectado</span>
+        </div>
+      </div>
+
+      <!-- BLOQUE 2: PASAN A NEGOCIACIÓN -->
+      <div style="margin-bottom:8px;font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:0.08em;padding:0 2px">🔄 Avance a negociación — conversión del pipeline</div>
+      <div class="metrics-grid" style="margin-bottom:20px">
+        <div class="metric-card">
+          <div class="metric-label">Pasan a negoc. este mes</div>
+          <div class="metric-value">5</div>
+          <div class="metric-change metric-up">↑ +2 vs feb (3)</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Pasan a negoc. mes ant.</div>
+          <div class="metric-value" style="color:var(--text3)">3</div>
+          <div class="metric-change metric-neutral">Febrero 2025</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Tasa de conversión</div>
+          <div class="metric-value" style="color:var(--amber)">38%</div>
+          <div class="metric-change metric-up">↑ vs 33% feb</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Días promedio en contacto</div>
+          <div class="metric-value">6.2</div>
+          <div class="metric-change metric-down">↓ vs 4.8 feb</div>
+        </div>
+      </div>
+
+      <!-- Comparativo conversión -->
+      <div class="card">
+        <div class="section-title">🔄 Conversión prospecto → negociación</div>
+        <div style="display:flex;gap:16px;align-items:stretch">
+
+          <!-- Mes anterior -->
+          <div style="flex:1;background:var(--bg3);border-radius:var(--radius);padding:16px">
+            <div style="font-size:11px;color:var(--text3);margin-bottom:12px;font-weight:500;text-transform:uppercase;letter-spacing:0.06em">Febrero 2025</div>
+            <div style="display:flex;flex-direction:column;gap:8px">
+              <div>
+                <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px">
+                  <span style="color:var(--text2)">Prospectos</span><span style="font-weight:600">9</span>
+                </div>
+                <div style="height:6px;background:var(--bg4);border-radius:3px"><div style="height:100%;width:100%;background:var(--text3);border-radius:3px;opacity:0.5"></div></div>
+              </div>
+              <div>
+                <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px">
+                  <span style="color:var(--text2)">Contactados</span><span style="font-weight:600">7</span>
+                </div>
+                <div style="height:6px;background:var(--bg4);border-radius:3px"><div style="height:100%;width:78%;background:var(--blue);border-radius:3px;opacity:0.6"></div></div>
+              </div>
+              <div>
+                <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px">
+                  <span style="color:var(--text2)">Negociación</span><span style="font-weight:600">3</span>
+                </div>
+                <div style="height:6px;background:var(--bg4);border-radius:3px"><div style="height:100%;width:33%;background:var(--amber);border-radius:3px;opacity:0.7"></div></div>
+              </div>
+              <div>
+                <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px">
+                  <span style="color:var(--text2)">Activados</span><span style="font-weight:600;color:var(--text3)">1</span>
+                </div>
+                <div style="height:6px;background:var(--bg4);border-radius:3px"><div style="height:100%;width:11%;background:var(--green);border-radius:3px;opacity:0.6"></div></div>
+              </div>
+              <div style="margin-top:4px;padding-top:10px;border-top:1px solid var(--border);font-size:12px;color:var(--text3)">
+                Conversión total: <strong style="color:var(--text2)">11%</strong>
+              </div>
+            </div>
+          </div>
+
+          <!-- Flecha -->
+          <div style="display:flex;align-items:center;color:var(--text3);font-size:18px">→</div>
+
+          <!-- Este mes -->
+          <div style="flex:1;background:var(--bg3);border-radius:var(--radius);padding:16px;border:1px solid rgba(99,102,241,0.2)">
+            <div style="font-size:11px;color:var(--accent);margin-bottom:12px;font-weight:500;text-transform:uppercase;letter-spacing:0.06em">Marzo 2025 ✦ actual</div>
+            <div style="display:flex;flex-direction:column;gap:8px">
+              <div>
+                <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px">
+                  <span style="color:var(--text2)">Prospectos</span><span style="font-weight:600">13</span>
+                </div>
+                <div style="height:6px;background:var(--bg4);border-radius:3px"><div style="height:100%;width:100%;background:var(--text3);border-radius:3px;opacity:0.5"></div></div>
+              </div>
+              <div>
+                <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px">
+                  <span style="color:var(--text2)">Contactados</span><span style="font-weight:600">8</span>
+                </div>
+                <div style="height:6px;background:var(--bg4);border-radius:3px"><div style="height:100%;width:62%;background:var(--blue);border-radius:3px"></div></div>
+              </div>
+              <div>
+                <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px">
+                  <span style="color:var(--text2)">Negociación</span><span style="font-weight:600;color:var(--amber)">5</span>
+                </div>
+                <div style="height:6px;background:var(--bg4);border-radius:3px"><div style="height:100%;width:38%;background:var(--amber);border-radius:3px"></div></div>
+              </div>
+              <div>
+                <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px">
+                  <span style="color:var(--text2)">Activados</span><span style="font-weight:600;color:var(--green)">2</span>
+                </div>
+                <div style="height:6px;background:var(--bg4);border-radius:3px"><div style="height:100%;width:15%;background:var(--green);border-radius:3px"></div></div>
+              </div>
+              <div style="margin-top:4px;padding-top:10px;border-top:1px solid var(--border);font-size:12px;color:var(--text3)">
+                Conversión total: <strong style="color:var(--green)">15% ↑</strong>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================== PAGE: HUNTER RECORDATORIOS ===================== -->
+    <div class="page" id="page-hunter-recordatorios">
+      <div class="page-header">
+        <div>
+          <div class="page-title">Recordatorios</div>
+          <div class="page-sub">Seguimiento y rellamadas programadas</div>
+        </div>
+        <button class="btn btn-primary" onclick="openModal('modal-reminder')">+ Nuevo recordatorio</button>
+      </div>
+
+      <!-- Hoy -->
+      <div style="margin-bottom:8px;font-size:11px;font-weight:600;color:var(--red);text-transform:uppercase;letter-spacing:0.08em">🔴 Hoy — 24 Mar</div>
+      <div id="reminders-hoy" style="display:flex;flex-direction:column;gap:8px;margin-bottom:24px">
+        <div class="reminder-card urgente" data-id="r1">
+          <div class="reminder-left">
+            <div class="reminder-time">09:00</div>
+            <div class="reminder-dot" style="background:var(--red)"></div>
+          </div>
+          <div class="reminder-body">
+            <div class="reminder-nombre">Fonda Doña Rosa</div>
+            <div class="reminder-nota">Llamar a Andrés para confirmar condiciones del contrato</div>
+            <div class="reminder-meta">
+              <span class="opp-hunter" style="background:var(--amber);color:white;padding:1px 6px;border-radius:4px;font-weight:600;font-size:10px">P0</span>
+              <span style="font-size:11px;color:var(--text3)">Contactado</span>
+            </div>
+          </div>
+          <div class="reminder-actions">
+            <button class="btn btn-success btn-sm" onclick="marcarListo('r1')">✓ Listo</button>
+            <button class="btn btn-ghost btn-sm" onclick="posponer('r1')">↻ +1 día</button>
+          </div>
+        </div>
+        <div class="reminder-card" data-id="r2">
+          <div class="reminder-left">
+            <div class="reminder-time">14:30</div>
+            <div class="reminder-dot" style="background:var(--accent)"></div>
+          </div>
+          <div class="reminder-body">
+            <div class="reminder-nombre">Restaurante El Bucanero</div>
+            <div class="reminder-nota">Enviar propuesta final y hacer seguimiento</div>
+            <div class="reminder-meta">
+              <span class="opp-hunter" style="background:var(--amber);color:white;padding:1px 6px;border-radius:4px;font-weight:600;font-size:10px">P0</span>
+              <span style="font-size:11px;color:var(--text3)">Negociación</span>
+            </div>
+          </div>
+          <div class="reminder-actions">
+            <button class="btn btn-success btn-sm" onclick="marcarListo('r2')">✓ Listo</button>
+            <button class="btn btn-ghost btn-sm" onclick="posponer('r2')">↻ +1 día</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Próximos -->
+      <div style="margin-bottom:8px;font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:0.08em">📅 Próximos días</div>
+      <div id="reminders-proximos" style="display:flex;flex-direction:column;gap:8px;margin-bottom:24px">
+        <div class="reminder-card" data-id="r3">
+          <div class="reminder-left">
+            <div class="reminder-time" style="font-size:11px">Mié 25</div>
+            <div class="reminder-dot" style="background:var(--blue)"></div>
+          </div>
+          <div class="reminder-body">
+            <div class="reminder-nombre">Taberna El Sabor</div>
+            <div class="reminder-nota">Rellamar — no contestó la semana pasada</div>
+            <div class="reminder-meta">
+              <span class="opp-hunter" style="background:var(--accent);color:white;padding:1px 6px;border-radius:4px;font-weight:600;font-size:10px">P1</span>
+              <span style="font-size:11px;color:var(--text3)">Contactado</span>
+            </div>
+          </div>
+          <div class="reminder-actions">
+            <button class="btn btn-ghost btn-sm" onclick="editReminder('r3')">✏ Editar</button>
+          </div>
+        </div>
+        <div class="reminder-card" data-id="r4">
+          <div class="reminder-left">
+            <div class="reminder-time" style="font-size:11px">Jue 26</div>
+            <div class="reminder-dot" style="background:var(--blue)"></div>
+          </div>
+          <div class="reminder-body">
+            <div class="reminder-nombre">Sazón de la Abuela</div>
+            <div class="reminder-nota">Confirmar visita presencial con el dueño</div>
+            <div class="reminder-meta">
+              <span class="opp-hunter" style="background:var(--accent);color:white;padding:1px 6px;border-radius:4px;font-weight:600;font-size:10px">P1</span>
+              <span style="font-size:11px;color:var(--text3)">Negociación</span>
+            </div>
+          </div>
+          <div class="reminder-actions">
+            <button class="btn btn-ghost btn-sm" onclick="editReminder('r4')">✏ Editar</button>
+          </div>
+        </div>
+        <div class="reminder-card" data-id="r5">
+          <div class="reminder-left">
+            <div class="reminder-time" style="font-size:11px">Vie 27</div>
+            <div class="reminder-dot" style="background:var(--blue)"></div>
+          </div>
+          <div class="reminder-body">
+            <div class="reminder-nombre">La Terraza Gourmet</div>
+            <div class="reminder-nota">Presentar condiciones comerciales al gerente</div>
+            <div class="reminder-meta">
+              <span class="opp-hunter" style="background:var(--accent);color:white;padding:1px 6px;border-radius:4px;font-weight:600;font-size:10px">P1</span>
+              <span style="font-size:11px;color:var(--text3)">Contactado</span>
+            </div>
+          </div>
+          <div class="reminder-actions">
+            <button class="btn btn-ghost btn-sm" onclick="editReminder('r5')">✏ Editar</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Completados -->
+      <div style="margin-bottom:8px;font-size:11px;font-weight:600;color:var(--green);text-transform:uppercase;letter-spacing:0.08em">✓ Completados esta semana</div>
+      <div id="reminders-done" style="display:flex;flex-direction:column;gap:8px;opacity:0.5">
+        <div class="reminder-card" style="border-style:dashed">
+          <div class="reminder-left">
+            <div class="reminder-time" style="font-size:11px">Lun 22</div>
+            <div class="reminder-dot" style="background:var(--green)"></div>
+          </div>
+          <div class="reminder-body">
+            <div class="reminder-nombre" style="text-decoration:line-through">Restaurante La Fogata</div>
+            <div class="reminder-nota" style="text-decoration:line-through">Primera llamada de contacto</div>
+          </div>
+        </div>
+        <div class="reminder-card" style="border-style:dashed">
+          <div class="reminder-left">
+            <div class="reminder-time" style="font-size:11px">Mar 23</div>
+            <div class="reminder-dot" style="background:var(--green)"></div>
+          </div>
+          <div class="reminder-body">
+            <div class="reminder-nombre" style="text-decoration:line-through">Asado & Grill Carbón</div>
+            <div class="reminder-nota" style="text-decoration:line-through">Enviar brochure por WhatsApp</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================== PAGE: LÍDER DASHBOARD ===================== -->
+    <div class="page" id="page-lider-dashboard">
+      <div class="page-header">
+        <div>
+          <div class="page-title">Dashboard del Equipo</div>
+          <div class="page-sub">Marzo 2025 · 7 hunters activos · Meta pipeline: 60 por hunter · Total equipo: 420</div>
+        </div>
+        <div style="display:flex;gap:8px">
+          <button class="btn btn-ghost" onclick="">📥 Exportar</button>
+          <button class="btn btn-primary" onclick="">+ Asignar meta</button>
+        </div>
+      </div>
+
+      <!-- KPIs: Alimentación del pipeline este mes vs anterior -->
+      <div style="margin-bottom:8px;font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:0.08em;padding:0 2px">🏹 Alimentación del pipeline — equipo este mes vs anterior</div>
+      <div class="metrics-grid" style="margin-bottom:20px">
+        <div class="metric-card">
+          <div class="metric-label">Pipeline total equipo</div>
+          <div class="metric-value" style="color:var(--red)">117</div>
+          <div class="metric-change metric-down">Meta: 420 (7×60) · 28%</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Promedio diario equipo</div>
+          <div class="metric-value" style="color:var(--amber)">2.7</div>
+          <div class="metric-change metric-down">↓ Meta: 21/día (7×3)</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Hunters en meta (60)</div>
+          <div class="metric-value" style="color:var(--amber)">2 / 7</div>
+          <div class="metric-change metric-down">Valentina y Marcos</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Faltan para meta total</div>
+          <div class="metric-value" style="color:var(--red)">303</div>
+          <div class="metric-change metric-down">restaurantes en pipeline</div>
+        </div>
+      </div>
+
+      <!-- Comparativo mes vs mes por hunter -->
+      <div class="card" style="margin-bottom:20px">
+        <div class="section-title">📥 Prospectos ingresados por hunter — Mar vs Feb</div>
+        <div style="font-size:11px;color:var(--text3);margin-bottom:12px">Barra = % sobre meta de 60 · Verde ≥60% · Amarillo 30–59% · Rojo &lt;30%</div>
+        <div style="display:flex;flex-direction:column;gap:10px;margin-top:4px">
+
+          <!-- Carlos R → Mar 19/60=32% Feb 14/60=23% -->
+          <div style="display:flex;align-items:center;gap:10px">
+            <div style="width:80px;font-size:12px;color:var(--text2);flex-shrink:0">Carlos R.</div>
+            <div style="flex:1;display:flex;flex-direction:column;gap:3px">
+              <div style="display:flex;align-items:center;gap:6px">
+                <div style="width:36px;font-size:11px;color:var(--text3)">Feb</div>
+                <div style="flex:1;height:6px;background:var(--bg4);border-radius:3px"><div style="height:100%;width:23%;background:var(--text3);border-radius:3px;opacity:0.4"></div></div>
+                <div style="width:24px;font-size:11px;color:var(--text3);text-align:right">14</div>
+              </div>
+              <div style="display:flex;align-items:center;gap:6px">
+                <div style="width:36px;font-size:11px;color:var(--accent)">Mar</div>
+                <div style="flex:1;height:6px;background:var(--bg4);border-radius:3px"><div style="height:100%;width:32%;background:var(--amber);border-radius:3px"></div></div>
+                <div style="width:24px;font-size:11px;color:var(--amber);text-align:right;font-weight:600">19</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Laura P → Mar 16/60=27% Feb 12/60=20% -->
+          <div style="display:flex;align-items:center;gap:10px">
+            <div style="width:80px;font-size:12px;color:var(--text2);flex-shrink:0">Laura P.</div>
+            <div style="flex:1;display:flex;flex-direction:column;gap:3px">
+              <div style="display:flex;align-items:center;gap:6px">
+                <div style="width:36px;font-size:11px;color:var(--text3)">Feb</div>
+                <div style="flex:1;height:6px;background:var(--bg4);border-radius:3px"><div style="height:100%;width:20%;background:var(--text3);border-radius:3px;opacity:0.4"></div></div>
+                <div style="width:24px;font-size:11px;color:var(--text3);text-align:right">12</div>
+              </div>
+              <div style="display:flex;align-items:center;gap:6px">
+                <div style="width:36px;font-size:11px;color:var(--accent)">Mar</div>
+                <div style="flex:1;height:6px;background:var(--bg4);border-radius:3px"><div style="height:100%;width:27%;background:var(--amber);border-radius:3px"></div></div>
+                <div style="width:24px;font-size:11px;color:var(--amber);text-align:right;font-weight:600">16</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Paula Casas → Mar 13/60=22% Feb 11/60=18% -->
+          <div style="display:flex;align-items:center;gap:10px">
+            <div style="width:80px;font-size:12px;color:var(--text2);flex-shrink:0">Paula Casas</div>
+            <div style="flex:1;display:flex;flex-direction:column;gap:3px">
+              <div style="display:flex;align-items:center;gap:6px">
+                <div style="width:36px;font-size:11px;color:var(--text3)">Feb</div>
+                <div style="flex:1;height:6px;background:var(--bg4);border-radius:3px"><div style="height:100%;width:18%;background:var(--text3);border-radius:3px;opacity:0.4"></div></div>
+                <div style="width:24px;font-size:11px;color:var(--text3);text-align:right">11</div>
+              </div>
+              <div style="display:flex;align-items:center;gap:6px">
+                <div style="width:36px;font-size:11px;color:var(--accent)">Mar</div>
+                <div style="flex:1;height:6px;background:var(--bg4);border-radius:3px"><div style="height:100%;width:22%;background:var(--amber);border-radius:3px"></div></div>
+                <div style="width:24px;font-size:11px;color:var(--amber);text-align:right;font-weight:600">13</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Juan M → Mar 7/60=12% Feb 12/60=20% -->
+          <div style="display:flex;align-items:center;gap:10px">
+            <div style="width:80px;font-size:12px;color:var(--text2);flex-shrink:0">Juan M.</div>
+            <div style="flex:1;display:flex;flex-direction:column;gap:3px">
+              <div style="display:flex;align-items:center;gap:6px">
+                <div style="width:36px;font-size:11px;color:var(--text3)">Feb</div>
+                <div style="flex:1;height:6px;background:var(--bg4);border-radius:3px"><div style="height:100%;width:20%;background:var(--text3);border-radius:3px;opacity:0.4"></div></div>
+                <div style="width:24px;font-size:11px;color:var(--text3);text-align:right">12</div>
+              </div>
+              <div style="display:flex;align-items:center;gap:6px">
+                <div style="width:36px;font-size:11px;color:var(--accent)">Mar</div>
+                <div style="flex:1;height:6px;background:var(--bg4);border-radius:3px"><div style="height:100%;width:12%;background:var(--red);border-radius:3px"></div></div>
+                <div style="width:24px;font-size:11px;color:var(--red);text-align:right;font-weight:600">7</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Ana S → Mar 2/60=3% Feb 10/60=17% -->
+          <div style="display:flex;align-items:center;gap:10px">
+            <div style="width:80px;font-size:12px;color:var(--text2);flex-shrink:0">Ana S.</div>
+            <div style="flex:1;display:flex;flex-direction:column;gap:3px">
+              <div style="display:flex;align-items:center;gap:6px">
+                <div style="width:36px;font-size:11px;color:var(--text3)">Feb</div>
+                <div style="flex:1;height:6px;background:var(--bg4);border-radius:3px"><div style="height:100%;width:17%;background:var(--text3);border-radius:3px;opacity:0.4"></div></div>
+                <div style="width:24px;font-size:11px;color:var(--text3);text-align:right">10</div>
+              </div>
+              <div style="display:flex;align-items:center;gap:6px">
+                <div style="width:36px;font-size:11px;color:var(--accent)">Mar</div>
+                <div style="flex:1;height:6px;background:var(--bg4);border-radius:3px"><div style="height:100%;width:3%;background:var(--red);border-radius:3px"></div></div>
+                <div style="width:24px;font-size:11px;color:var(--red);text-align:right;font-weight:600">2</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Marcos G → Mar 27/60=45% Feb 20/60=33% -->
+          <div style="display:flex;align-items:center;gap:10px">
+            <div style="width:80px;font-size:12px;color:var(--text2);flex-shrink:0">Marcos G.</div>
+            <div style="flex:1;display:flex;flex-direction:column;gap:3px">
+              <div style="display:flex;align-items:center;gap:6px">
+                <div style="width:36px;font-size:11px;color:var(--text3)">Feb</div>
+                <div style="flex:1;height:6px;background:var(--bg4);border-radius:3px"><div style="height:100%;width:33%;background:var(--text3);border-radius:3px;opacity:0.4"></div></div>
+                <div style="width:24px;font-size:11px;color:var(--text3);text-align:right">20</div>
+              </div>
+              <div style="display:flex;align-items:center;gap:6px">
+                <div style="width:36px;font-size:11px;color:var(--accent)">Mar</div>
+                <div style="flex:1;height:6px;background:var(--bg4);border-radius:3px"><div style="height:100%;width:45%;background:var(--amber);border-radius:3px"></div></div>
+                <div style="width:24px;font-size:11px;color:var(--amber);text-align:right;font-weight:600">27</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Valentina R → Mar 33/60=55% Feb 24/60=40% -->
+          <div style="display:flex;align-items:center;gap:10px">
+            <div style="width:80px;font-size:12px;color:var(--text2);flex-shrink:0">Valentina R.</div>
+            <div style="flex:1;display:flex;flex-direction:column;gap:3px">
+              <div style="display:flex;align-items:center;gap:6px">
+                <div style="width:36px;font-size:11px;color:var(--text3)">Feb</div>
+                <div style="flex:1;height:6px;background:var(--bg4);border-radius:3px"><div style="height:100%;width:40%;background:var(--text3);border-radius:3px;opacity:0.4"></div></div>
+                <div style="width:24px;font-size:11px;color:var(--text3);text-align:right">24</div>
+              </div>
+              <div style="display:flex;align-items:center;gap:6px">
+                <div style="width:36px;font-size:11px;color:var(--accent)">Mar</div>
+                <div style="flex:1;height:6px;background:var(--bg4);border-radius:3px"><div style="height:100%;width:55%;background:var(--amber);border-radius:3px"></div></div>
+                <div style="width:24px;font-size:11px;color:var(--amber);text-align:right;font-weight:600">33</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Total equipo -->
+          <div style="display:flex;align-items:center;gap:10px;padding-top:10px;border-top:1px solid var(--border)">
+            <div style="width:80px;font-size:12px;color:var(--text2);flex-shrink:0;font-weight:600">Total</div>
+            <div style="flex:1;display:flex;flex-direction:column;gap:3px">
+              <div style="display:flex;align-items:center;gap:6px">
+                <div style="width:36px;font-size:11px;color:var(--text3)">Feb</div>
+                <div style="flex:1;height:6px;background:var(--bg4);border-radius:3px"><div style="height:100%;width:32%;background:var(--text3);border-radius:3px;opacity:0.5"></div></div>
+                <div style="width:24px;font-size:11px;color:var(--text3);text-align:right;font-weight:600">103</div>
+              </div>
+              <div style="display:flex;align-items:center;gap:6px">
+                <div style="width:36px;font-size:11px;color:var(--accent)">Mar</div>
+                <div style="flex:1;height:6px;background:var(--bg4);border-radius:3px"><div style="height:100%;width:28%;background:var(--red);border-radius:3px"></div></div>
+                <div style="width:24px;font-size:11px;color:var(--red);text-align:right;font-weight:600">117</div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Contacto: tasa y velocidad -->
+      <div style="margin-bottom:8px;font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:0.08em;padding:0 2px">📞 Contacto — velocidad y tasa de conversión del equipo</div>
+      <div class="metrics-grid" style="grid-template-columns:repeat(4,1fr);margin-bottom:20px">
+        <div class="metric-card">
+          <div class="metric-label">Días prom. a contacto</div>
+          <div class="metric-value">2.4</div>
+          <div class="metric-change metric-up">↑ vs 3.1 feb</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">P → Contacto equipo</div>
+          <div class="metric-value" style="color:var(--blue)">46%</div>
+          <div class="metric-change metric-neutral">54 de 117 contactados</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Contacto → Negoc.</div>
+          <div class="metric-value" style="color:var(--amber)">44%</div>
+          <div class="metric-change metric-neutral">24 en negociación</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Sin contactar +3 días</div>
+          <div class="metric-value" style="color:var(--red)">12</div>
+          <div class="metric-change metric-down">↑ prospectos en riesgo</div>
+        </div>
+      </div>
+
+      <!-- FUNNEL + AI (igual que antes) -->
+      <div class="two-col" style="margin-bottom:20px">
+        <div class="card">
+          <div class="section-title">📊 Funnel del equipo</div>
+          <div style="margin-bottom:10px;display:flex;align-items:baseline;gap:6px">
+            <span style="font-size:11px;color:var(--text3)">Meta equipo:</span>
+            <span style="font-size:13px;font-weight:700;color:var(--red)">117</span>
+            <span style="font-size:11px;color:var(--text3)">/ 420 (7×60)</span>
+            <span style="font-size:11px;color:var(--red);font-weight:600">— 28% alcanzado</span>
+          </div>
+          <div class="funnel-wrap">
+            <div class="funnel-bar-wrap">
+              <div class="funnel-val">117</div>
+              <div class="funnel-bar" style="background:var(--bg4);height:100%"></div>
+              <div class="funnel-label">Prospecto</div>
+            </div>
+            <div class="funnel-bar-wrap">
+              <div class="funnel-val">54</div>
+              <div class="funnel-bar" style="background:var(--blue);height:46%;opacity:0.8"></div>
+              <div class="funnel-label">Contactado</div>
+            </div>
+            <div class="funnel-bar-wrap">
+              <div class="funnel-val">24</div>
+              <div class="funnel-bar" style="background:var(--amber);height:21%;opacity:0.9"></div>
+              <div class="funnel-label">Negociación</div>
+            </div>
+            <div class="funnel-bar-wrap">
+              <div class="funnel-val">8</div>
+              <div class="funnel-bar" style="background:var(--green);height:7%;"></div>
+              <div class="funnel-label">Cerrado</div>
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
+            <div style="flex:1;text-align:center;padding:8px;background:var(--bg3);border-radius:8px">
+              <div style="font-size:10px;color:var(--text3)">P → C</div>
+              <div style="font-weight:600;font-size:14px">46%</div>
+            </div>
+            <div style="flex:1;text-align:center;padding:8px;background:var(--bg3);border-radius:8px">
+              <div style="font-size:10px;color:var(--text3)">C → N</div>
+              <div style="font-weight:600;font-size:14px">44%</div>
+            </div>
+            <div style="flex:1;text-align:center;padding:8px;background:var(--bg3);border-radius:8px">
+              <div style="font-size:10px;color:var(--text3)">N → 🎯</div>
+              <div style="font-weight:600;font-size:14px">33%</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section-title">✨ Predicciones IA</div>
+          <div style="display:flex;flex-direction:column;gap:12px">
+            <div style="padding:12px;background:var(--bg3);border-radius:var(--radius);border-left:3px solid var(--purple)">
+              <div style="font-size:13px;font-weight:500;color:var(--purple);margin-bottom:4px">Pipeline vs meta equipo</div>
+              <div style="font-size:22px;font-weight:700">117 <span style="font-size:14px;color:var(--text3)">/ 420</span></div>
+              <div style="font-size:12px;color:var(--text3)">28% alcanzado · Faltan 303 restaurantes para meta 7×60</div>
+            </div>
+            <div style="padding:12px;background:var(--bg3);border-radius:var(--radius)">
+              <div style="font-size:12px;color:var(--text2)">🔴 5 de 7 hunters por debajo de 30 en pipeline (50% de meta)</div>
+            </div>
+            <div style="padding:12px;background:var(--bg3);border-radius:var(--radius)">
+              <div style="font-size:12px;color:var(--text2)">⚡ Valentina R. (33) y Marcos G. (27) lideran — los demás necesitan acelerar urgente</div>
+            </div>
+            <div style="padding:12px;background:var(--bg3);border-radius:var(--radius)">
+              <div style="font-size:12px;color:var(--text2)">🎯 Al ritmo actual el equipo cerraría el mes en ~160 restaurantes — muy por debajo de 420</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Proyección semanal -->
+      <div class="card">
+        <div class="section-title">📅 Proyección semanal de alimentación</div>
+        <div style="display:flex;gap:6px;align-items:flex-end;height:120px;padding-bottom:20px;position:relative">
+          <div style="position:absolute;bottom:20px;left:0;right:0;height:1px;background:var(--border);"></div>
+          <div style="position:absolute;bottom:44px;left:0;right:0;height:1px;background:var(--border);opacity:0.4;border-top:1px dashed var(--amber);"></div>
+          <div style="position:absolute;bottom:44px;right:0;font-size:10px;color:var(--amber)">Ritmo meta</div>
+          <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;justify-content:flex-end;height:100%">
+            <div style="font-size:10px;color:var(--text2);position:absolute;top:0">31 pros.</div>
+            <div style="width:100%;background:var(--green);border-radius:4px 4px 0 0;height:55%;opacity:0.8"></div>
+            <div style="font-size:10px;color:var(--text3)">Sem 1</div>
+          </div>
+          <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;justify-content:flex-end;height:100%">
+            <div style="width:100%;background:var(--accent);border-radius:4px 4px 0 0;height:36%;opacity:0.7"></div>
+            <div style="font-size:10px;color:var(--text3)">Sem 2</div>
+          </div>
+          <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;justify-content:flex-end;height:100%">
+            <div style="width:100%;background:var(--accent);border-radius:4px 4px 0 0;height:22%;opacity:0.5;border:1px dashed var(--accent)"></div>
+            <div style="font-size:10px;color:var(--text3)">Sem 3*</div>
+          </div>
+          <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;justify-content:flex-end;height:100%">
+            <div style="width:100%;background:var(--accent);border-radius:4px 4px 0 0;height:13%;opacity:0.3;border:1px dashed var(--accent)"></div>
+            <div style="font-size:10px;color:var(--text3)">Sem 4*</div>
+          </div>
+        </div>
+        <div style="font-size:11px;color:var(--text3)">* Proyección basada en ritmo de alimentación actual por hunter</div>
+      </div>
+    </div>
+
+    <!-- ===================== PAGE: LÍDER EQUIPO ===================== -->
+    <div class="page" id="page-lider-equipo">
+      <div class="page-header">
+        <div>
+          <div class="page-title">Rendimiento del Equipo</div>
+          <div class="page-sub">Alimentación de pipeline · Meta: 3 restaurantes/día por hunter</div>
+        </div>
+      </div>
+
+      <!-- KPIs pipeline equipo -->
+      <div class="metrics-grid" style="margin-bottom:24px">
+        <div class="metric-card">
+          <div class="metric-label">Pipeline total equipo</div>
+          <div class="metric-value" style="color:var(--red)">117</div>
+          <div class="metric-change metric-down">Meta: 420 (7×60)</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Promedio por hunter</div>
+          <div class="metric-value" style="color:var(--red)">16.7</div>
+          <div class="metric-change metric-down">↓ Meta: 60 por hunter</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Hunters en meta hoy</div>
+          <div class="metric-value" style="color:var(--amber)">2 / 7</div>
+          <div class="metric-change metric-down">Valentina y Marcos cumplen</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Nuevos hoy (equipo)</div>
+          <div class="metric-value" style="color:var(--amber)">14</div>
+          <div class="metric-change metric-neutral">Meta equipo: 21/día (7×3)</div>
+        </div>
+      </div>
+
+      <!-- Semáforo diario por hunter -->
+      <div class="card">
+        <div class="section-title">🚦 Semáforo diario de pipeline — meta 3 restaurantes/día</div>
+        <div style="font-size:11px;color:var(--text3);margin-bottom:16px">
+          🟢 Cumple (3+) &nbsp;·&nbsp; 🟡 Falta 1 (2) &nbsp;·&nbsp; 🔴 Incumple (0–1)
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:8px">
+
+          <!-- Header días -->
+          <div style="display:flex;align-items:center;gap:8px">
+            <div style="min-width:130px"></div>
+            <div style="flex:1;display:grid;grid-template-columns:repeat(5,1fr);gap:4px">
+              <div style="text-align:center;font-size:10px;color:var(--text3);font-weight:500">L 24</div>
+              <div style="text-align:center;font-size:10px;color:var(--text3);font-weight:500">M 25</div>
+              <div style="text-align:center;font-size:10px;color:var(--text3);font-weight:500">X 26</div>
+              <div style="text-align:center;font-size:10px;color:var(--text3);font-weight:500">J 27</div>
+              <div style="text-align:center;font-size:10px;color:var(--text3);font-weight:500;color:var(--accent)">V 28 hoy</div>
+            </div>
+            <div style="min-width:110px;text-align:center;font-size:10px;color:var(--text3);font-weight:500">Pipeline · Estado</div>
+          </div>
+
+          <!-- Carlos R -->
+          <div style="display:flex;align-items:center;gap:8px;padding:10px 12px;background:var(--bg3);border-radius:var(--radius);border:1px solid var(--border)">
+            <div style="display:flex;align-items:center;gap:7px;min-width:130px">
+              <div class="avatar" style="width:26px;height:26px;font-size:10px">CR</div>
+              <span style="font-size:13px;font-weight:500">Carlos R.</span>
+            </div>
+            <div style="flex:1;display:grid;grid-template-columns:repeat(5,1fr);gap:4px">
+              <div style="text-align:center;padding:5px 0;border-radius:6px;background:var(--green-bg);font-size:12px;font-weight:700;color:var(--green)">4</div>
+              <div style="text-align:center;padding:5px 0;border-radius:6px;background:var(--green-bg);font-size:12px;font-weight:700;color:var(--green)">3</div>
+              <div style="text-align:center;padding:5px 0;border-radius:6px;background:var(--amber-bg);font-size:12px;font-weight:700;color:var(--amber)">2</div>
+              <div style="text-align:center;padding:5px 0;border-radius:6px;background:var(--green-bg);font-size:12px;font-weight:700;color:var(--green)">5</div>
+              <div style="text-align:center;padding:5px 0;border-radius:6px;background:var(--green-bg);font-size:12px;font-weight:700;color:var(--green)">3</div>
+            </div>
+            <div style="min-width:110px;display:flex;align-items:center;justify-content:flex-end;gap:8px">
+              <span style="font-size:13px;font-weight:700;color:var(--red)">19</span>
+              <div class="coverage-badge cov-good" style="white-space:nowrap">✓ Cumple</div>
+            </div>
+          </div>
+
+          <!-- Laura P -->
+          <div style="display:flex;align-items:center;gap:8px;padding:10px 12px;background:var(--bg3);border-radius:var(--radius);border:1px solid var(--border)">
+            <div style="display:flex;align-items:center;gap:7px;min-width:130px">
+              <div class="avatar" style="width:26px;height:26px;font-size:10px;background:#a855f7">LP</div>
+              <span style="font-size:13px;font-weight:500">Laura P.</span>
+            </div>
+            <div style="flex:1;display:grid;grid-template-columns:repeat(5,1fr);gap:4px">
+              <div style="text-align:center;padding:5px 0;border-radius:6px;background:var(--green-bg);font-size:12px;font-weight:700;color:var(--green)">3</div>
+              <div style="text-align:center;padding:5px 0;border-radius:6px;background:var(--green-bg);font-size:12px;font-weight:700;color:var(--green)">4</div>
+              <div style="text-align:center;padding:5px 0;border-radius:6px;background:var(--green-bg);font-size:12px;font-weight:700;color:var(--green)">3</div>
+              <div style="text-align:center;padding:5px 0;border-radius:6px;background:var(--amber-bg);font-size:12px;font-weight:700;color:var(--amber)">2</div>
+              <div style="text-align:center;padding:5px 0;border-radius:6px;background:var(--green-bg);font-size:12px;font-weight:700;color:var(--green)">4</div>
+            </div>
+            <div style="min-width:110px;display:flex;align-items:center;justify-content:flex-end;gap:8px">
+              <span style="font-size:13px;font-weight:700;color:var(--red)">16</span>
+              <div class="coverage-badge cov-good" style="white-space:nowrap">✓ Cumple</div>
+            </div>
+          </div>
+
+          <!-- Paula Casas -->
+          <div style="display:flex;align-items:center;gap:8px;padding:10px 12px;background:var(--bg3);border-radius:var(--radius);border:1px solid var(--border)">
+            <div style="display:flex;align-items:center;gap:7px;min-width:130px">
+              <div class="avatar" style="width:26px;height:26px;font-size:10px;background:var(--amber)">PC</div>
+              <span style="font-size:13px;font-weight:500">Paula Casas</span>
+            </div>
+            <div style="flex:1;display:grid;grid-template-columns:repeat(5,1fr);gap:4px">
+              <div style="text-align:center;padding:5px 0;border-radius:6px;background:var(--amber-bg);font-size:12px;font-weight:700;color:var(--amber)">2</div>
+              <div style="text-align:center;padding:5px 0;border-radius:6px;background:var(--green-bg);font-size:12px;font-weight:700;color:var(--green)">3</div>
+              <div style="text-align:center;padding:5px 0;border-radius:6px;background:var(--amber-bg);font-size:12px;font-weight:700;color:var(--amber)">2</div>
+              <div style="text-align:center;padding:5px 0;border-radius:6px;background:var(--green-bg);font-size:12px;font-weight:700;color:var(--green)">3</div>
+              <div style="text-align:center;padding:5px 0;border-radius:6px;background:var(--amber-bg);font-size:12px;font-weight:700;color:var(--amber)">2</div>
+            </div>
+            <div style="min-width:110px;display:flex;align-items:center;justify-content:flex-end;gap:8px">
+              <span style="font-size:13px;font-weight:700;color:var(--red)">13</span>
+              <div class="coverage-badge cov-warn" style="white-space:nowrap">⚠ Irregular</div>
+            </div>
+          </div>
+
+          <!-- Juan M -->
+          <div style="display:flex;align-items:center;gap:8px;padding:10px 12px;background:var(--bg3);border-radius:var(--radius);border:1px solid var(--border)">
+            <div style="display:flex;align-items:center;gap:7px;min-width:130px">
+              <div class="avatar" style="width:26px;height:26px;font-size:10px;background:var(--red)">JM</div>
+              <span style="font-size:13px;font-weight:500">Juan M.</span>
+            </div>
+            <div style="flex:1;display:grid;grid-template-columns:repeat(5,1fr);gap:4px">
+              <div style="text-align:center;padding:5px 0;border-radius:6px;background:var(--red-bg);font-size:12px;font-weight:700;color:var(--red)">1</div>
+              <div style="text-align:center;padding:5px 0;border-radius:6px;background:var(--amber-bg);font-size:12px;font-weight:700;color:var(--amber)">2</div>
+              <div style="text-align:center;padding:5px 0;border-radius:6px;background:var(--red-bg);font-size:12px;font-weight:700;color:var(--red)">1</div>
+              <div style="text-align:center;padding:5px 0;border-radius:6px;background:var(--red-bg);font-size:12px;font-weight:700;color:var(--red)">1</div>
+              <div style="text-align:center;padding:5px 0;border-radius:6px;background:var(--amber-bg);font-size:12px;font-weight:700;color:var(--amber)">2</div>
+            </div>
+            <div style="min-width:110px;display:flex;align-items:center;justify-content:flex-end;gap:8px">
+              <span style="font-size:13px;font-weight:700;color:var(--red)">7</span>
+              <div class="coverage-badge cov-bad" style="white-space:nowrap">🔴 Incumple</div>
+            </div>
+          </div>
+
+          <!-- Ana S -->
+          <div style="display:flex;align-items:center;gap:8px;padding:10px 12px;background:var(--bg3);border-radius:var(--radius);border:1px solid var(--border)">
+            <div style="display:flex;align-items:center;gap:7px;min-width:130px">
+              <div class="avatar" style="width:26px;height:26px;font-size:10px;background:var(--text3)">AS</div>
+              <span style="font-size:13px;font-weight:500">Ana S.</span>
+            </div>
+            <div style="flex:1;display:grid;grid-template-columns:repeat(5,1fr);gap:4px">
+              <div style="text-align:center;padding:5px 0;border-radius:6px;background:var(--red-bg);font-size:12px;font-weight:700;color:var(--red)">0</div>
+              <div style="text-align:center;padding:5px 0;border-radius:6px;background:var(--red-bg);font-size:12px;font-weight:700;color:var(--red)">1</div>
+              <div style="text-align:center;padding:5px 0;border-radius:6px;background:var(--red-bg);font-size:12px;font-weight:700;color:var(--red)">0</div>
+              <div style="text-align:center;padding:5px 0;border-radius:6px;background:var(--red-bg);font-size:12px;font-weight:700;color:var(--red)">1</div>
+              <div style="text-align:center;padding:5px 0;border-radius:6px;background:var(--red-bg);font-size:12px;font-weight:700;color:var(--red)">0</div>
+            </div>
+            <div style="min-width:110px;display:flex;align-items:center;justify-content:flex-end;gap:8px">
+              <span style="font-size:13px;font-weight:700;color:var(--red)">2</span>
+              <div class="coverage-badge cov-bad" style="white-space:nowrap">🔴 Incumple</div>
+            </div>
+          </div>
+
+          <!-- Marcos G -->
+          <div style="display:flex;align-items:center;gap:8px;padding:10px 12px;background:var(--bg3);border-radius:var(--radius);border:1px solid var(--border)">
+            <div style="display:flex;align-items:center;gap:7px;min-width:130px">
+              <div class="avatar" style="width:26px;height:26px;font-size:10px;background:#0ea5e9">MG</div>
+              <span style="font-size:13px;font-weight:500">Marcos G.</span>
+            </div>
+            <div style="flex:1;display:grid;grid-template-columns:repeat(5,1fr);gap:4px">
+              <div style="text-align:center;padding:5px 0;border-radius:6px;background:var(--green-bg);font-size:12px;font-weight:700;color:var(--green)">4</div>
+              <div style="text-align:center;padding:5px 0;border-radius:6px;background:var(--green-bg);font-size:12px;font-weight:700;color:var(--green)">5</div>
+              <div style="text-align:center;padding:5px 0;border-radius:6px;background:var(--green-bg);font-size:12px;font-weight:700;color:var(--green)">3</div>
+              <div style="text-align:center;padding:5px 0;border-radius:6px;background:var(--green-bg);font-size:12px;font-weight:700;color:var(--green)">4</div>
+              <div style="text-align:center;padding:5px 0;border-radius:6px;background:var(--green-bg);font-size:12px;font-weight:700;color:var(--green)">5</div>
+            </div>
+            <div style="min-width:110px;display:flex;align-items:center;justify-content:flex-end;gap:8px">
+              <span style="font-size:13px;font-weight:700;color:var(--amber)">27</span>
+              <div class="coverage-badge cov-good" style="white-space:nowrap">✓ Cumple</div>
+            </div>
+          </div>
+
+          <!-- Valentina R -->
+          <div style="display:flex;align-items:center;gap:8px;padding:10px 12px;background:var(--bg3);border-radius:var(--radius);border:1px solid var(--border)">
+            <div style="display:flex;align-items:center;gap:7px;min-width:130px">
+              <div class="avatar" style="width:26px;height:26px;font-size:10px;background:#10b981">VR</div>
+              <span style="font-size:13px;font-weight:500">Valentina R.</span>
+            </div>
+            <div style="flex:1;display:grid;grid-template-columns:repeat(5,1fr);gap:4px">
+              <div style="text-align:center;padding:5px 0;border-radius:6px;background:var(--green-bg);font-size:12px;font-weight:700;color:var(--green)">5</div>
+              <div style="text-align:center;padding:5px 0;border-radius:6px;background:var(--green-bg);font-size:12px;font-weight:700;color:var(--green)">4</div>
+              <div style="text-align:center;padding:5px 0;border-radius:6px;background:var(--green-bg);font-size:12px;font-weight:700;color:var(--green)">6</div>
+              <div style="text-align:center;padding:5px 0;border-radius:6px;background:var(--green-bg);font-size:12px;font-weight:700;color:var(--green)">4</div>
+              <div style="text-align:center;padding:5px 0;border-radius:6px;background:var(--green-bg);font-size:12px;font-weight:700;color:var(--green)">5</div>
+            </div>
+            <div style="min-width:110px;display:flex;align-items:center;justify-content:flex-end;gap:8px">
+              <span style="font-size:13px;font-weight:700;color:var(--amber)">33</span>
+              <div class="coverage-badge cov-good" style="white-space:nowrap">✓ Cumple</div>
+            </div>
+          </div>
+
+          <!-- Total fila -->
+          <div style="display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:var(--radius);border:1px solid var(--border2);margin-top:4px">
+            <div style="min-width:130px;font-size:12px;font-weight:600;color:var(--text2)">Total equipo</div>
+            <div style="flex:1;display:grid;grid-template-columns:repeat(5,1fr);gap:4px">
+              <div style="text-align:center;padding:5px 0;border-radius:6px;background:var(--bg4);font-size:12px;font-weight:700;color:var(--text2)">19</div>
+              <div style="text-align:center;padding:5px 0;border-radius:6px;background:var(--bg4);font-size:12px;font-weight:700;color:var(--text2)">22</div>
+              <div style="text-align:center;padding:5px 0;border-radius:6px;background:var(--bg4);font-size:12px;font-weight:700;color:var(--text2)">17</div>
+              <div style="text-align:center;padding:5px 0;border-radius:6px;background:var(--bg4);font-size:12px;font-weight:700;color:var(--text2)">20</div>
+              <div style="text-align:center;padding:5px 0;border-radius:6px;background:var(--amber-bg);font-size:12px;font-weight:700;color:var(--amber)">21</div>
+            </div>
+            <div style="min-width:110px;display:flex;align-items:center;justify-content:flex-end;gap:8px">
+              <span style="font-size:13px;font-weight:700">117</span>
+              <div class="coverage-badge cov-warn" style="white-space:nowrap">⚠ 28%</div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================== PAGE: ALERTAS ===================== -->
+    <div class="page" id="page-lider-alertas">
+      <div class="page-header">
+        <div>
+          <div class="page-title">Alertas del Sistema</div>
+          <div class="page-sub">3 alertas críticas requieren atención</div>
+        </div>
+      </div>
+
+      <div class="alerts-list">
+        <div class="alert-item alert-red">
+          <div class="alert-icon">🚨</div>
+          <div style="flex:1">
+            <div class="alert-title">Ana S. — Sin actividad hace 3 días · solo 2 activaciones</div>
+            <div class="alert-desc">Última activación: Lunes 21 Mar. Acumula 3 puntos (meta: 20 activaciones). Requiere intervención inmediata del líder.</div>
+          </div>
+          <button class="btn btn-ghost btn-sm" style="white-space:nowrap">Contactar</button>
+        </div>
+        <div class="alert-item alert-red">
+          <div class="alert-icon">📉</div>
+          <div style="flex:1">
+            <div class="alert-title">Juan M. — Solo 7 activaciones · 35% de meta</div>
+            <div class="alert-desc">8 puntos acumulados. Ha registrado 0 activaciones en los últimos 2 días. Meta de 20 activaciones en riesgo.</div>
+          </div>
+          <button class="btn btn-ghost btn-sm" style="white-space:nowrap">Ver pipeline</button>
+        </div>
+        <div class="alert-item alert-amber">
+          <div class="alert-icon">⚠️</div>
+          <div style="flex:1">
+            <div class="alert-title">Paula Casas — 13 activaciones · faltan 7 para meta</div>
+            <div class="alert-desc">Está activa (21 puntos) pero necesita acelerar el ritmo. Sugerido: 2 activaciones diarias para cerrar el mes en meta.</div>
+          </div>
+          <button class="btn btn-ghost btn-sm" style="white-space:nowrap">Ver sugerencia</button>
+        </div>
+        <div class="alert-item alert-blue">
+          <div class="alert-icon">📊</div>
+          <div style="flex:1">
+            <div class="alert-title">Equipo — Proyección 75–85 activaciones de 100 meta</div>
+            <div class="alert-desc">Con el ritmo actual, el equipo cerraría ~80 activaciones. Se necesitan +33 más entre Juan M. y Ana S. para alcanzar la meta colectiva.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================== PAGE: HUNTER — HANDOFF ===================== -->
+    <div class="page" id="page-hunter-handoff">
+      <div class="page-header">
+        <div>
+          <div class="page-title">Seguimiento Handoff</div>
+          <div class="page-sub">Entrega de aliados activados al equipo de post venta</div>
+        </div>
+        <button class="btn btn-primary" onclick="openModal('modal-handoff')">+ Registrar handoff</button>
+      </div>
+
+      <!-- Métricas rápidas -->
+      <div class="metrics-grid" style="grid-template-columns:repeat(4,1fr);margin-bottom:24px">
+        <div class="metric-card">
+          <div class="metric-label">Pendientes de handoff</div>
+          <div class="metric-value" style="color:var(--amber)">3</div>
+          <div class="metric-change metric-down">Requieren entrega</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Handoffs este mes</div>
+          <div class="metric-value" style="color:var(--green)">2</div>
+          <div class="metric-change metric-up">↑ +1 vs feb</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Inicio de operación próximo</div>
+          <div class="metric-value">1</div>
+          <div class="metric-change metric-neutral">En los próximos 7 días</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Días prom. hunting → handoff</div>
+          <div class="metric-value">18</div>
+          <div class="metric-change metric-neutral">días desde activación</div>
+        </div>
+      </div>
+
+      <!-- Pendientes de handoff -->
+      <div style="margin-bottom:8px;font-size:11px;font-weight:600;color:var(--amber);text-transform:uppercase;letter-spacing:0.08em">⏳ Pendientes de entrega a post venta</div>
+      <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:28px">
+
+        <div class="card card-sm handoff-card" style="border-left:3px solid var(--red)">
+          <div style="display:flex;align-items:flex-start;gap:14px;flex-wrap:wrap">
+            <div style="flex:1;min-width:160px">
+              <div style="font-weight:600;font-size:14px;margin-bottom:2px">Restaurante La Brasa</div>
+              <div style="font-size:12px;color:var(--text3)">Activado 22 Mar · hace 2 días</div>
+            </div>
+            <div style="display:flex;gap:16px;flex-wrap:wrap">
+              <div>
+                <div style="font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:0.06em">Inicio operación</div>
+                <div style="font-size:13px;font-weight:600;color:var(--red)">26 Mar ❗</div>
+              </div>
+              <div>
+                <div style="font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:0.06em">Contacto post venta</div>
+                <div style="font-size:13px;font-weight:500">Sin asignar</div>
+              </div>
+              <div>
+                <div style="font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:0.06em">Estado</div>
+                <div class="coverage-badge cov-bad" style="margin-top:2px">🚨 Urgente</div>
+              </div>
+            </div>
+            <div style="display:flex;gap:6px;align-items:center;flex-shrink:0">
+              <button class="btn btn-ghost btn-sm" onclick="abrirHandoffGoogle('Restaurante La Brasa','26 Mar')">📅 Agendar</button>
+              <button class="btn btn-primary btn-sm" onclick="openModal('modal-handoff')">Completar entrega</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card card-sm handoff-card" style="border-left:3px solid var(--amber)">
+          <div style="display:flex;align-items:flex-start;gap:14px;flex-wrap:wrap">
+            <div style="flex:1;min-width:160px">
+              <div style="font-weight:600;font-size:14px;margin-bottom:2px">Restaurante El Bucanero</div>
+              <div style="font-size:12px;color:var(--text3)">Activado 20 Mar · hace 4 días</div>
+            </div>
+            <div style="display:flex;gap:16px;flex-wrap:wrap">
+              <div>
+                <div style="font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:0.06em">Inicio operación</div>
+                <div style="font-size:13px;font-weight:600;color:var(--amber)">1 Abr</div>
+              </div>
+              <div>
+                <div style="font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:0.06em">Contacto post venta</div>
+                <div style="font-size:13px;font-weight:500">Sofía M.</div>
+              </div>
+              <div>
+                <div style="font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:0.06em">Estado</div>
+                <div class="coverage-badge cov-warn" style="margin-top:2px">⏳ En proceso</div>
+              </div>
+            </div>
+            <div style="display:flex;gap:6px;align-items:center;flex-shrink:0">
+              <button class="btn btn-ghost btn-sm" onclick="abrirHandoffGoogle('Restaurante El Bucanero','1 Abr')">📅 Agendar</button>
+              <button class="btn btn-primary btn-sm" onclick="openModal('modal-handoff')">Completar entrega</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card card-sm handoff-card" style="border-left:3px solid var(--blue)">
+          <div style="display:flex;align-items:flex-start;gap:14px;flex-wrap:wrap">
+            <div style="flex:1;min-width:160px">
+              <div style="font-weight:600;font-size:14px;margin-bottom:2px">Sazón de la Abuela</div>
+              <div style="font-size:12px;color:var(--text3)">Activado 18 Mar · hace 6 días</div>
+            </div>
+            <div style="display:flex;gap:16px;flex-wrap:wrap">
+              <div>
+                <div style="font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:0.06em">Inicio operación</div>
+                <div style="font-size:13px;font-weight:600;color:var(--blue)">8 Abr</div>
+              </div>
+              <div>
+                <div style="font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:0.06em">Contacto post venta</div>
+                <div style="font-size:13px;font-weight:500">Martín R.</div>
+              </div>
+              <div>
+                <div style="font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:0.06em">Estado</div>
+                <div class="coverage-badge cov-warn" style="margin-top:2px">📋 Programado</div>
+              </div>
+            </div>
+            <div style="display:flex;gap:6px;align-items:center;flex-shrink:0">
+              <button class="btn btn-ghost btn-sm" onclick="abrirHandoffGoogle('Sazón de la Abuela','8 Abr')">📅 Ver en calendar</button>
+              <button class="btn btn-primary btn-sm" onclick="openModal('modal-handoff')">Completar entrega</button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Completados -->
+      <div style="margin-bottom:8px;font-size:11px;font-weight:600;color:var(--green);text-transform:uppercase;letter-spacing:0.08em">✓ Handoffs completados este mes</div>
+      <div style="display:flex;flex-direction:column;gap:8px">
+
+        <div class="card card-sm" style="opacity:0.7;border-left:3px solid var(--green)">
+          <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+            <div style="flex:1">
+              <div style="font-weight:600;font-size:13px;margin-bottom:1px">Fonda Doña Rosa</div>
+              <div style="font-size:11px;color:var(--text3)">Entregado 15 Mar · Contacto: Sofía M.</div>
+            </div>
+            <div style="font-size:12px;color:var(--green);font-weight:500">✓ Inicio operación: 18 Mar</div>
+            <div style="font-size:11px;color:var(--text3)">Calificación post venta: ⭐⭐⭐⭐⭐</div>
+          </div>
+        </div>
+
+        <div class="card card-sm" style="opacity:0.7;border-left:3px solid var(--green)">
+          <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+            <div style="flex:1">
+              <div style="font-weight:600;font-size:13px;margin-bottom:1px">Restaurante El Patio</div>
+              <div style="font-size:11px;color:var(--text3)">Entregado 10 Mar · Contacto: Martín R.</div>
+            </div>
+            <div style="font-size:12px;color:var(--green);font-weight:500">✓ Inicio operación: 14 Mar</div>
+            <div style="font-size:11px;color:var(--text3)">Calificación post venta: ⭐⭐⭐⭐</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ===================== PAGE: LÍDER — HANDOFF EQUIPO ===================== -->
+    <div class="page" id="page-lider-handoff">
+      <div class="page-header">
+        <div>
+          <div class="page-title">Handoff del Equipo</div>
+          <div class="page-sub">Estado de entregas a post venta por hunter</div>
+        </div>
+      </div>
+
+      <!-- KPIs -->
+      <div class="metrics-grid" style="margin-bottom:24px">
+        <div class="metric-card">
+          <div class="metric-label">Pendientes de entrega</div>
+          <div class="metric-value" style="color:var(--red)">7</div>
+          <div class="metric-change metric-down">↑ +2 vs sem. ant.</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Inicio operación esta semana</div>
+          <div class="metric-value" style="color:var(--amber)">3</div>
+          <div class="metric-change metric-down">Requieren handoff urgente</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Completados este mes</div>
+          <div class="metric-value" style="color:var(--green)">8</div>
+          <div class="metric-change metric-up">↑ +3 vs feb</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Días prom. activación → handoff</div>
+          <div class="metric-value">16</div>
+          <div class="metric-change metric-up">↓ -2 vs feb (18 días)</div>
+        </div>
+      </div>
+
+      <!-- Tabla por hunter -->
+      <div class="card" style="margin-bottom:20px">
+        <div class="section-title">📋 Pendientes por hunter</div>
+        <table class="hunter-table">
+          <thead>
+            <tr>
+              <th>Aliado</th>
+              <th>Hunter</th>
+              <th>Activado</th>
+              <th>Inicio operación</th>
+              <th>Contacto post venta</th>
+              <th>Estado</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td style="font-weight:600">Restaurante La Brasa</td>
+              <td><div style="display:flex;align-items:center;gap:6px"><div class="avatar" style="width:22px;height:22px;font-size:10px;background:var(--amber)">PC</div>Paula Casas</div></td>
+              <td style="font-size:12px;color:var(--text3)">22 Mar</td>
+              <td style="font-weight:600;color:var(--red)">26 Mar ❗</td>
+              <td style="color:var(--text3)">Sin asignar</td>
+              <td><div class="coverage-badge cov-bad">🚨 Urgente</div></td>
+              <td><button class="btn btn-ghost btn-sm" onclick="abrirHandoffGoogle('Restaurante La Brasa','26 Mar')">📅 Agendar</button></td>
+            </tr>
+            <tr>
+              <td style="font-weight:600">Restaurante El Bucanero</td>
+              <td><div style="display:flex;align-items:center;gap:6px"><div class="avatar" style="width:22px;height:22px;font-size:10px;background:var(--amber)">PC</div>Paula Casas</div></td>
+              <td style="font-size:12px;color:var(--text3)">20 Mar</td>
+              <td style="font-weight:600;color:var(--amber)">1 Abr</td>
+              <td>Sofía M.</td>
+              <td><div class="coverage-badge cov-warn">⏳ En proceso</div></td>
+              <td><button class="btn btn-ghost btn-sm" onclick="abrirHandoffGoogle('Restaurante El Bucanero','1 Abr')">📅 Ver</button></td>
+            </tr>
+            <tr>
+              <td style="font-weight:600">Sazón de la Abuela</td>
+              <td><div style="display:flex;align-items:center;gap:6px"><div class="avatar" style="width:22px;height:22px;font-size:10px;background:var(--amber)">PC</div>Paula Casas</div></td>
+              <td style="font-size:12px;color:var(--text3)">18 Mar</td>
+              <td style="font-weight:600;color:var(--blue)">8 Abr</td>
+              <td>Martín R.</td>
+              <td><div class="coverage-badge" style="background:var(--blue-bg);color:var(--blue)">📋 Programado</div></td>
+              <td><button class="btn btn-ghost btn-sm">📋 Ver acta</button></td>
+            </tr>
+            <tr>
+              <td style="font-weight:600">Restaurante El Mirador</td>
+              <td><div style="display:flex;align-items:center;gap:6px"><div class="avatar" style="width:22px;height:22px;font-size:10px">CR</div>Carlos R.</div></td>
+              <td style="font-size:12px;color:var(--text3)">19 Mar</td>
+              <td style="font-weight:600;color:var(--amber)">28 Mar</td>
+              <td>Sofía M.</td>
+              <td><div class="coverage-badge cov-warn">⏳ En proceso</div></td>
+              <td><button class="btn btn-ghost btn-sm" onclick="abrirHandoffGoogle('Restaurante El Mirador','28 Mar')">📅 Agendar</button></td>
+            </tr>
+            <tr>
+              <td style="font-weight:600">Restaurante Palermo</td>
+              <td><div style="display:flex;align-items:center;gap:6px"><div class="avatar" style="width:22px;height:22px;font-size:10px;background:#a855f7">LP</div>Laura P.</div></td>
+              <td style="font-size:12px;color:var(--text3)">21 Mar</td>
+              <td style="font-weight:600;color:var(--amber)">30 Mar</td>
+              <td style="color:var(--text3)">Sin asignar</td>
+              <td><div class="coverage-badge cov-bad">🚨 Urgente</div></td>
+              <td><button class="btn btn-ghost btn-sm" onclick="abrirHandoffGoogle('Restaurante Palermo','30 Mar')">📅 Agendar</button></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Timeline de inicio de operación -->
+      <div class="card">
+        <div class="section-title">📅 Próximos inicios de operación</div>
+        <div style="display:flex;flex-direction:column;gap:0">
+
+          <div style="display:flex;gap:14px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--border)">
+            <div style="min-width:64px;text-align:center;padding:6px 8px;background:var(--red-bg);border-radius:8px;border:1px solid rgba(239,68,68,0.2)">
+              <div style="font-size:18px;font-weight:700;color:var(--red);line-height:1">26</div>
+              <div style="font-size:10px;color:var(--red)">Mar</div>
+            </div>
+            <div style="flex:1">
+              <div style="font-weight:600;font-size:13px">Restaurante La Brasa</div>
+              <div style="font-size:12px;color:var(--text3);margin-top:2px">Hunter: Paula Casas · Post venta: Sin asignar</div>
+              <div style="margin-top:6px"><div class="coverage-badge cov-bad">🚨 Handoff no iniciado</div></div>
+            </div>
+            <button class="btn btn-primary btn-sm" onclick="abrirHandoffGoogle('Restaurante La Brasa','26 Mar')">📅 Agendar handoff</button>
+          </div>
+
+          <div style="display:flex;gap:14px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--border)">
+            <div style="min-width:64px;text-align:center;padding:6px 8px;background:var(--amber-bg);border-radius:8px;border:1px solid rgba(245,158,11,0.2)">
+              <div style="font-size:18px;font-weight:700;color:var(--amber);line-height:1">28</div>
+              <div style="font-size:10px;color:var(--amber)">Mar</div>
+            </div>
+            <div style="flex:1">
+              <div style="font-weight:600;font-size:13px">Restaurante El Mirador</div>
+              <div style="font-size:12px;color:var(--text3);margin-top:2px">Hunter: Carlos R. · Post venta: Sofía M.</div>
+              <div style="margin-top:6px"><div class="coverage-badge cov-warn">⏳ Handoff en proceso</div></div>
+            </div>
+            <button class="btn btn-ghost btn-sm">📋 Ver acta</button>
+          </div>
+
+          <div style="display:flex;gap:14px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--border)">
+            <div style="min-width:64px;text-align:center;padding:6px 8px;background:var(--amber-bg);border-radius:8px;border:1px solid rgba(245,158,11,0.2)">
+              <div style="font-size:18px;font-weight:700;color:var(--amber);line-height:1">30</div>
+              <div style="font-size:10px;color:var(--amber)">Mar</div>
+            </div>
+            <div style="flex:1">
+              <div style="font-weight:600;font-size:13px">Restaurante Palermo</div>
+              <div style="font-size:12px;color:var(--text3);margin-top:2px">Hunter: Laura P. · Post venta: Sin asignar</div>
+              <div style="margin-top:6px"><div class="coverage-badge cov-bad">🚨 Handoff no iniciado</div></div>
+            </div>
+            <button class="btn btn-primary btn-sm" onclick="abrirHandoffGoogle('Restaurante Palermo','30 Mar')">📅 Agendar handoff</button>
+          </div>
+
+          <div style="display:flex;gap:14px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--border)">
+            <div style="min-width:64px;text-align:center;padding:6px 8px;background:var(--bg3);border-radius:8px;border:1px solid var(--border)">
+              <div style="font-size:18px;font-weight:700;line-height:1">1</div>
+              <div style="font-size:10px;color:var(--text3)">Abr</div>
+            </div>
+            <div style="flex:1">
+              <div style="font-weight:600;font-size:13px">Restaurante El Bucanero</div>
+              <div style="font-size:12px;color:var(--text3);margin-top:2px">Hunter: Paula Casas · Post venta: Sofía M.</div>
+              <div style="margin-top:6px"><div class="coverage-badge cov-warn">📋 Programado</div></div>
+            </div>
+            <button class="btn btn-ghost btn-sm">📋 Ver acta</button>
+          </div>
+
+          <div style="display:flex;gap:14px;align-items:flex-start;padding:12px 0">
+            <div style="min-width:64px;text-align:center;padding:6px 8px;background:var(--bg3);border-radius:8px;border:1px solid var(--border)">
+              <div style="font-size:18px;font-weight:700;line-height:1">8</div>
+              <div style="font-size:10px;color:var(--text3)">Abr</div>
+            </div>
+            <div style="flex:1">
+              <div style="font-weight:600;font-size:13px">Sazón de la Abuela</div>
+              <div style="font-size:12px;color:var(--text3);margin-top:2px">Hunter: Paula Casas · Post venta: Martín R.</div>
+              <div style="margin-top:6px"><div class="coverage-badge" style="background:var(--blue-bg);color:var(--blue)">📋 Programado</div></div>
+            </div>
+            <button class="btn btn-ghost btn-sm">📋 Ver acta</button>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================== PAGE: LÍDER — PIPELINE POR HUNTER ===================== -->
+    <div class="page" id="page-lider-pipelines">
+      <div class="page-header">
+        <div>
+          <div class="page-title">Pipeline por Hunter</div>
+          <div class="page-sub">Visibilidad completa de cada oportunidad activa</div>
+        </div>
+      </div>
+
+      <!-- Selector de hunter con pipeline -->
+      <div style="display:flex;gap:8px;margin-bottom:24px;flex-wrap:wrap">
+        <button class="btn btn-primary" id="tab-CR" onclick="selectHunter('CR')" style="display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 16px">
+          <span>Carlos R.</span>
+          <span style="font-size:10px;opacity:0.8">19 en pipeline</span>
+        </button>
+        <button class="btn btn-ghost" id="tab-LP" onclick="selectHunter('LP')" style="display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 16px">
+          <span>Laura P.</span>
+          <span style="font-size:10px;color:var(--text3)">16 en pipeline</span>
+        </button>
+        <button class="btn btn-ghost" id="tab-PC" onclick="selectHunter('PC')" style="display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 16px">
+          <span>Paula Casas</span>
+          <span style="font-size:10px;color:var(--amber)">13 en pipeline</span>
+        </button>
+        <button class="btn btn-ghost" id="tab-JM" onclick="selectHunter('JM')" style="display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 16px">
+          <span>Juan M.</span>
+          <span style="font-size:10px;color:var(--red)">7 en pipeline</span>
+        </button>
+        <button class="btn btn-ghost" id="tab-AS" onclick="selectHunter('AS')" style="display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 16px">
+          <span>Ana S.</span>
+          <span style="font-size:10px;color:var(--red)">2 en pipeline</span>
+        </button>
+        <button class="btn btn-ghost" id="tab-MG" onclick="selectHunter('MG')" style="display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 16px">
+          <span>Marcos G.</span>
+          <span style="font-size:10px;color:var(--amber)">27 en pipeline</span>
+        </button>
+        <button class="btn btn-ghost" id="tab-VR" onclick="selectHunter('VR')" style="display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 16px">
+          <span>Valentina R.</span>
+          <span style="font-size:10px;color:var(--amber)">33 en pipeline</span>
+        </button>
+      </div>
+
+      <!-- Resumen del hunter seleccionado -->
+      <div id="hunter-summary" class="card" style="margin-bottom:20px;display:flex;gap:24px;align-items:center;padding:16px 24px;flex-wrap:wrap">
+        <div style="display:flex;align-items:center;gap:12px">
+          <div class="avatar" id="hs-avatar" style="width:44px;height:44px;font-size:16px">CR</div>
+          <div>
+            <div style="font-weight:600;font-size:16px" id="hs-name">Carlos R.</div>
+            <div style="font-size:12px;color:var(--text3)" id="hs-role">Hunter · Zona Norte</div>
+          </div>
+        </div>
+        <div style="display:flex;gap:20px;flex-wrap:wrap;align-items:center">
+          <!-- Pipeline prominente -->
+          <div style="padding:10px 16px;background:var(--bg3);border-radius:var(--radius);border:1px solid var(--border);text-align:center">
+            <div style="font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:2px">Pipeline</div>
+            <div style="font-size:26px;font-weight:700;line-height:1" id="hs-pipeline">19</div>
+            <div style="font-size:10px;color:var(--text3);margin-top:2px">restaurantes</div>
+          </div>
+          <div style="width:1px;height:48px;background:var(--border)"></div>
+          <div>
+            <div style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:0.06em">Ops activas</div>
+            <div style="font-size:20px;font-weight:700" id="hs-ops">11</div>
+          </div>
+          <div>
+            <div style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:0.06em">Activaciones</div>
+            <div style="font-size:20px;font-weight:700" id="hs-act">24</div>
+          </div>
+          <div>
+            <div style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:0.06em">Puntos</div>
+            <div style="font-size:20px;font-weight:700" id="hs-pts">28 pts</div>
+          </div>
+          <div>
+            <div style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:0.06em">vs Meta</div>
+            <div style="font-size:20px;font-weight:700" id="hs-meta">120%</div>
+          </div>
+        </div>
+        <div id="hs-badge" style="margin-left:auto"><div class="coverage-badge cov-good">✓ OK</div></div>
+      </div>
+
+      <!-- Kanban del hunter -->
+      <div class="pipeline-board" id="hunter-kanban">
+
+        <div class="pipeline-col stage-prospecto">
+          <div class="col-header">
+            <div class="col-title"><div class="col-dot"></div>Prospecto</div>
+            <div class="col-count" id="lh-count-prospecto">0</div>
+          </div>
+          <div id="lh-prospecto"></div>
+        </div>
+
+        <div class="pipeline-col stage-contactado">
+          <div class="col-header">
+            <div class="col-title"><div class="col-dot"></div>Contactado</div>
+            <div class="col-count" id="lh-count-contactado">0</div>
+          </div>
+          <div id="lh-contactado"></div>
+        </div>
+
+        <div class="pipeline-col stage-negociacion">
+          <div class="col-header">
+            <div class="col-title"><div class="col-dot"></div>Negociación</div>
+            <div class="col-count" id="lh-count-negociacion">0</div>
+          </div>
+          <div id="lh-negociacion"></div>
+        </div>
+
+        <div class="pipeline-col stage-cerrado">
+          <div class="col-header">
+            <div class="col-title"><div class="col-dot"></div>Cerrado</div>
+            <div class="col-count" id="lh-count-cerrado">0</div>
+          </div>
+          <div id="lh-cerrado"></div>
+        </div>
+
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- FAB mobile -->
+<button class="mobile-fab" onclick="openModal('modal-add')">＋</button>
+
+<!-- ===================== MODAL: AGREGAR OPORTUNIDAD ===================== -->
+<div class="modal-overlay" id="modal-add" onclick="closeModalIfOverlay(event,'modal-add')">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Nueva Oportunidad</div>
+      <div class="modal-close" onclick="closeModal('modal-add')">×</div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Nombre del comercio</label>
+      <input class="form-input" id="inp-nombre" type="text" placeholder="Ej: Restaurante La Fogata" autofocus>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Etapa del funnel</label>
+      <select class="form-select" id="inp-etapa">
+        <option value="prospecto">🔘 Prospecto</option>
+        <option value="contactado">🔵 Contactado</option>
+        <option value="negociacion">🟡 Negociación</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Prioridad</label>
+      <select class="form-select" id="inp-valor">
+        <option value="P1">P1 — Alta prioridad</option>
+        <option value="P0">P0 — Urgente</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Fecha estimada de cierre</label>
+      <input class="form-input" id="inp-fecha" type="date">
+    </div>
+    <div style="display:flex;gap:10px;margin-top:8px">
+      <button class="btn btn-ghost" style="flex:1" onclick="closeModal('modal-add')">Cancelar</button>
+      <button class="btn btn-primary" style="flex:2" onclick="agregarOportunidad()">＋ Agregar al pipeline</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== MODAL: DETALLE OPP ===================== -->
+<div class="modal-overlay" id="modal-opp" onclick="closeModalIfOverlay(event,'modal-opp')">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="modal-opp-title">Detalle Oportunidad</div>
+      <div class="modal-close" onclick="closeModal('modal-opp')">×</div>
+    </div>
+    <div id="modal-opp-body" style="display:flex;flex-direction:column;gap:12px">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        <div style="padding:12px;background:var(--bg3);border-radius:var(--radius)">
+          <div style="font-size:11px;color:var(--text3);margin-bottom:4px">Etapa actual</div>
+          <div style="font-weight:600;color:var(--amber)">🟡 Negociación</div>
+        </div>
+        <div style="padding:12px;background:var(--bg3);border-radius:var(--radius)">
+          <div style="font-size:11px;color:var(--text3);margin-bottom:4px">Prioridad</div>
+          <div style="font-weight:600"><span style="background:var(--amber);color:white;padding:2px 8px;border-radius:4px;font-size:13px">P0</span></div>
+        </div>
+      </div>
+      <div style="padding:12px;background:var(--bg3);border-radius:var(--radius)">
+        <div style="font-size:11px;color:var(--text3);margin-bottom:4px">Fecha estimada cierre</div>
+        <div style="font-weight:500">5 de Abril, 2025</div>
+      </div>
+
+      <!-- INICIO OPERACIÓN -->
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        <div style="padding:12px;background:var(--bg3);border-radius:var(--radius)">
+          <div style="font-size:11px;color:var(--text3);margin-bottom:6px;text-transform:uppercase;letter-spacing:0.06em;font-weight:500">🚀 Inicio de operación</div>
+          <input class="form-input" id="opp-inicio-op" type="date" style="font-size:13px;background:var(--bg4);border-color:var(--border)" placeholder="Fecha de arranque">
+        </div>
+        <div style="padding:12px;background:var(--bg3);border-radius:var(--radius)">
+          <div style="font-size:11px;color:var(--text3);margin-bottom:6px;text-transform:uppercase;letter-spacing:0.06em;font-weight:500">🤝 Responsable post venta</div>
+          <select class="form-select" id="opp-postventa" style="font-size:13px;background:var(--bg4);border-color:var(--border)">
+            <option value="">Sin asignar</option>
+            <option>Sofía M.</option>
+            <option>Martín R.</option>
+            <option>Camila V.</option>
+          </select>
+        </div>
+      </div>
+      <button class="btn btn-ghost" style="width:100%;justify-content:center;gap:8px;font-size:13px;border-color:rgba(34,197,94,0.3);color:var(--green)" onclick="agendarHandoffDesdeOpp()">
+        🤝 Agendar handoff en Google Calendar
+      </button>
+      <div style="padding:12px;background:var(--purple-bg);border-radius:var(--radius);border:1px solid rgba(168,85,247,0.2)">
+        <div style="font-size:11px;color:var(--purple);margin-bottom:6px;font-weight:500">✨ Sugerencia IA</div>
+        <div style="font-size:13px;color:var(--text2)">Este comercio lleva 8 días en negociación (promedio del equipo: 5 días). Considera agendar una visita presencial esta semana.</div>
+      </div>
+
+      <!-- RECORDATORIO -->
+      <div style="border:1px solid var(--border);border-radius:var(--radius);overflow:hidden">
+        <div style="padding:10px 14px;background:var(--bg3);display:flex;align-items:center;justify-content:space-between">
+          <span style="font-size:12px;font-weight:600;color:var(--text2);display:flex;align-items:center;gap:6px">🔔 Recordatorio de seguimiento</span>
+          <span id="opp-rem-status" style="font-size:11px;color:var(--text3)">Sin programar</span>
+        </div>
+        <div style="padding:12px 14px;display:flex;flex-direction:column;gap:10px">
+          <textarea class="form-input" id="opp-rem-nota" rows="2" placeholder="Ej: Llamar a Andrés para cerrar condiciones..." style="resize:none;line-height:1.5;font-size:13px"></textarea>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+            <div>
+              <div style="font-size:11px;color:var(--text3);margin-bottom:4px;font-weight:500;text-transform:uppercase;letter-spacing:0.06em">Fecha</div>
+              <input class="form-input" id="opp-rem-fecha" type="date" style="font-size:13px">
+            </div>
+            <div>
+              <div style="font-size:11px;color:var(--text3);margin-bottom:4px;font-weight:500;text-transform:uppercase;letter-spacing:0.06em">Hora</div>
+              <input class="form-input" id="opp-rem-hora" type="time" value="09:00" style="font-size:13px">
+            </div>
+          </div>
+          <button class="btn btn-ghost" style="width:100%;justify-content:center;gap:8px;border-color:rgba(66,133,244,0.3);color:#4285f4" onclick="guardarRecordatorioOpp()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M19 4h-1V2h-2v2H8V2H6v2H5c-1.11 0-1.99.9-1.99 2L3 20c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V9h14v11zm-7-9H7v5h5v-5z"/></svg>
+            Guardar y abrir en Google Calendar
+          </button>
+        </div>
+      </div>
+
+    </div>
+    <div style="display:flex;gap:8px;margin-top:16px">
+      <button class="btn btn-ghost" style="flex:1">📝 Editar</button>
+      <button class="btn btn-primary" style="flex:1" onclick="closeModal('modal-opp');avanzarEtapa(999)">▶ Avanzar etapa</button>
+      <button class="btn btn-success" style="flex:1" onclick="closeModal('modal-opp');cerrarNegocio(999)">✓ Cerrar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== MODAL: AI SUGERENCIAS ===================== -->
+<div class="modal-overlay" id="modal-ai" onclick="closeModalIfOverlay(event,'modal-ai')">
+  <div class="modal" style="max-width:480px">
+    <div class="modal-header">
+      <div class="modal-title">✨ Sugerencias Inteligentes</div>
+      <div class="modal-close" onclick="closeModal('modal-ai')">×</div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <div style="padding:14px;background:var(--red-bg);border-radius:var(--radius);border:1px solid rgba(239,68,68,0.2)">
+        <div style="font-weight:500;font-size:13px;color:var(--red);margin-bottom:4px">🚨 Activaciones bajas</div>
+        <div style="font-size:13px;color:var(--text2)">Llevas 13 activaciones · 21 puntos. Necesitas <strong style="color:var(--text)">7 activaciones más</strong> para alcanzar la meta de 20.</div>
+      </div>
+      <div style="padding:14px;background:var(--amber-bg);border-radius:var(--radius);border:1px solid rgba(245,158,11,0.2)">
+        <div style="font-weight:500;font-size:13px;color:var(--amber);margin-bottom:4px">⏰ Ritmo insuficiente</div>
+        <div style="font-size:13px;color:var(--text2)">A tu ritmo actual cerrarías el mes en ~16 activaciones. Necesitas subir a 2 por día esta semana.</div>
+      </div>
+      <div style="padding:14px;background:var(--blue-bg);border-radius:var(--radius);border:1px solid rgba(59,130,246,0.2)">
+        <div style="font-weight:500;font-size:13px;color:var(--blue);margin-bottom:4px">📈 Puntos acumulados</div>
+        <div style="font-size:13px;color:var(--text2)">Tienes 21 puntos este mes. Con 7 activaciones más puedes llegar a ~30 pts y subir al top 2 del ranking.</div>
+      </div>
+      <div style="padding:14px;background:var(--green-bg);border-radius:var(--radius);border:1px solid rgba(34,197,94,0.2)">
+        <div style="font-weight:500;font-size:13px;color:var(--green);margin-bottom:4px">🎯 Proyección</div>
+        <div style="font-size:13px;color:var(--text2)">Si activas 2 comercios hoy, proyectas cerrar el mes con <strong style="color:var(--text)">18–20 activaciones</strong>. ¡Estás cerca!</div>
+      </div>
+    </div>
+    <button class="btn btn-primary" style="width:100%;margin-top:16px;justify-content:center" onclick="closeModal('modal-ai');openModal('modal-add')">＋ Registrar activación ahora</button>
+  </div>
+</div>
+
+<script>
+let cerradoCount = 1;
+let cerradoTotal = 2.8;
+
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  event.currentTarget.classList.add('active');
+}
+
+function openModal(id) {
+  document.getElementById(id).classList.add('open');
+}
+
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+}
+
+function closeModalIfOverlay(e, id) {
+  if (e.target === document.getElementById(id)) closeModal(id);
+}
+
+function openOpp(id) {
+  openModal('modal-opp');
+}
+
+function avanzarEtapa(id) {
+  const card = event ? event.target.closest('.opp-card') : null;
+  if (card) {
+    const parent = card.parentElement;
+    const cols = ['col-prospecto','col-contactado','col-negociacion','col-cerrado'];
+    const idx = cols.indexOf(parent.id);
+    if (idx >= 0 && idx < 3) {
+      const nextCol = document.getElementById(cols[idx + 1]);
+      if (nextCol) {
+        // Update actions if moving to contactado/negociacion
+        const actions = card.querySelector('.opp-actions');
+        if (actions && idx + 1 >= 1) {
+          if (!actions.querySelector('.btn-success')) {
+            const closeBtn = document.createElement('button');
+            closeBtn.className = 'btn btn-success btn-sm';
+            closeBtn.textContent = '✓ Cerrar';
+            closeBtn.onclick = function(e) { e.stopPropagation(); cerrarNegocio(0); };
+            actions.appendChild(closeBtn);
+          }
+        }
+        // Remove urgency if moving forward
+        card.classList.remove('urgency-high','urgency-med');
+        nextCol.appendChild(card);
+        updateCounts();
+        showToast('✓ Oportunidad avanzada');
+      }
+    }
+  }
+}
+
+function cerrarNegocio(id) {
+  const card = event ? event.target.closest('.opp-card') : null;
+  if (card) {
+    const name = card.querySelector('.opp-name').textContent;
+    const valEl = card.querySelector('.opp-hunter');
+    const val = valEl ? valEl.textContent : '';
+
+    // Default inicio op = 7 days from now
+    const defDate = new Date();
+    defDate.setDate(defDate.getDate() + 7);
+    const defDateStr = defDate.toISOString().split('T')[0];
+
+    const cerradoCol = document.getElementById('col-cerrado');
+    const newCard = document.createElement('div');
+    newCard.className = 'opp-card';
+    newCard.style.borderColor = 'rgba(34,197,94,0.2)';
+    newCard.innerHTML = `
+      <div class="opp-name" style="color:var(--green)">✓ ${name}</div>
+      <div class="opp-meta">
+        <span class="opp-date">Cerrado hoy</span>
+        <span class="opp-hunter" style="color:var(--green);background:var(--green-bg);padding:1px 6px;border-radius:4px;font-weight:600">${val}</span>
+      </div>
+      <div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border)">
+        <div style="font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:5px;font-weight:500">Inicio de operación</div>
+        <div style="display:flex;align-items:center;gap:6px">
+          <input type="date" class="form-input" value="${defDateStr}" style="font-size:11px;padding:5px 8px;flex:1" onchange="actualizarInicioOp(this,'${name}')">
+        </div>
+        <button class="btn btn-ghost btn-sm" style="width:100%;margin-top:7px;justify-content:center;gap:5px;font-size:11px;color:#4285f4;border-color:rgba(66,133,244,0.25)" onclick="event.stopPropagation();abrirHandoffDesdecierre('${name}', this.closest('.opp-card').querySelector('input').value)">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M19 4h-1V2h-2v2H8V2H6v2H5c-1.11 0-1.99.9-1.99 2L3 20c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V9h14v11z"/></svg>
+          Agendar Handoff en Google Calendar
+        </button>
+      </div>`;
+    cerradoCol.appendChild(newCard);
+    card.remove();
+    cerradoCount++;
+    document.getElementById('cerrado-count').textContent = cerradoCount;
+    tickCountdown('z');
+    updateCounts();
+    showToast('🎉 ¡Negocio cerrado! Agrega la fecha de inicio de operación.');
+  }
+}
+
+function agregarOportunidad() {
+  const nombre = document.getElementById('inp-nombre').value.trim();
+  const etapa = document.getElementById('inp-etapa').value;
+  const valor = document.getElementById('inp-valor').value || 'N/D';
+  const fecha = document.getElementById('inp-fecha').value;
+  
+  if (!nombre) {
+    document.getElementById('inp-nombre').focus();
+    return;
+  }
+  
+  const fechaText = fecha ? new Date(fecha + 'T12:00:00').toLocaleDateString('es-CO', {day:'numeric',month:'short'}) : 'Sin fecha';
+  
+  const card = document.createElement('div');
+  card.className = 'opp-card';
+  const rechazadoBtn = (etapa === 'prospecto' || etapa === 'contactado')
+    ? `<button class="btn btn-sm" style="background:var(--red-bg);color:var(--red);border:1px solid rgba(239,68,68,0.2)" onclick="event.stopPropagation();rechazarLead(this)">✕ Rechazado</button>`
+    : '';
+
+  const timerHtml = (etapa === 'prospecto' || etapa === 'contactado')
+    ? `<div class="timer-chip" data-days="7"></div>`
+    : '';
+
+  card.innerHTML = `
+    <div class="opp-name">${nombre}</div>
+    <div class="opp-meta">
+      <span class="opp-date">📅 ${fechaText}</span>
+      <span class="opp-hunter" style="background:${valor==='P0'?'var(--amber)':'var(--accent)'};color:white;padding:1px 6px;border-radius:4px;font-weight:600">${valor}</span>
+    </div>
+    ${timerHtml}
+    <div class="opp-actions">
+      <button class="btn btn-ghost btn-sm" onclick="event.stopPropagation();avanzarEtapa(0)">▶ Avanzar</button>
+      ${rechazadoBtn}
+      ${etapa !== 'prospecto' ? '<button class="btn btn-success btn-sm" onclick="event.stopPropagation();cerrarNegocio(0)">✓ Cerrar</button>' : ''}
+    </div>`;
+  // Render the timer chip immediately
+  const chip = card.querySelector('.timer-chip');
+  if (chip) renderTimerChip(chip);
+  card.onclick = () => openModal('modal-opp');
+  
+  document.getElementById('col-' + etapa).appendChild(card);
+  closeModal('modal-add');
+  
+  // Reset
+  document.getElementById('inp-nombre').value = '';
+  document.getElementById('inp-valor').value = '';
+  document.getElementById('inp-fecha').value = '';
+  
+  updateCounts();
+  showToast('✓ Oportunidad agregada al pipeline');
+}
+
+function updateCounts() {
+  const stages = ['prospecto','contactado','negociacion','cerrado'];
+  stages.forEach(s => {
+    const col = document.getElementById('col-' + s);
+    if (col) {
+      const count = col.querySelectorAll('.opp-card').length;
+      const countEl = col.parentElement.querySelector('.col-count');
+      if (countEl) countEl.textContent = count;
+    }
+  });
+}
+
+function showAISuggestions() {
+  openModal('modal-ai');
+}
+
+function showToast(msg) {
+  let t = document.getElementById('toast');
+  if (!t) {
+    t = document.createElement('div');
+    t.id = 'toast';
+    t.style.cssText = 'position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:#1e1e22;border:1px solid rgba(255,255,255,0.15);color:#f0f0f0;padding:10px 20px;border-radius:10px;font-size:13px;z-index:9999;transition:opacity 0.3s;white-space:nowrap;box-shadow:0 4px 20px rgba(0,0,0,0.4)';
+    document.body.appendChild(t);
+  }
+  t.textContent = msg;
+  t.style.opacity = '1';
+  clearTimeout(t._timer);
+  t._timer = setTimeout(() => { t.style.opacity = '0'; }, 2500);
+}
+
+// Set default date to next week
+const nextWeek = new Date();
+nextWeek.setDate(nextWeek.getDate() + 7);
+document.getElementById('inp-fecha').value = nextWeek.toISOString().split('T')[0];
+
+// ===================== HUNTER PIPELINE DATA =====================
+const hunterData = {
+  CR: {
+    name: 'Carlos R.', initials: 'CR', color: 'var(--accent)',
+    act: 24, pts: '28 pts', ops: 11, meta: '32%', metaClass: 'cov-bad', badge: '⚠ Faltan 41', pipeline_count: 19,
+    pipeline: {
+      prospecto:   [{name:'Restaurante El Mirador', pri:'P1', fecha:'12 Abr'},{name:'Café Don Manuel', pri:'P0', fecha:'8 Abr'},{name:'Pizzería Napoli', pri:'P1', fecha:'18 Abr'}],
+      contactado:  [{name:'Fonda El Campesino', pri:'P1', fecha:'5 Abr'},{name:'Restaurante Mar Azul', pri:'P0', fecha:'3 Abr'},{name:'El Patio Grill', pri:'P1', fecha:'10 Abr'}],
+      negociacion: [{name:'Restaurante Los Robles', pri:'P0', fecha:'1 Abr'},{name:'La Cazuela Criolla', pri:'P1', fecha:'4 Abr'}],
+      cerrado:     [{name:'Restaurante El Nogal', pri:'P1', fecha:'Cerrado 20 Mar'},{name:'Café Exprés Roma', pri:'P0', fecha:'Cerrado 18 Mar'},{name:'Bistró del Norte', pri:'P1', fecha:'Cerrado 15 Mar'}]
+    }
+  },
+  LP: {
+    name: 'Laura P.', initials: 'LP', color: '#a855f7',
+    act: 21, pts: '24 pts', ops: 9, meta: '27%', metaClass: 'cov-bad', badge: '⚠ Faltan 44', pipeline_count: 16,
+    pipeline: {
+      prospecto:   [{name:'Restaurante La Candelaria', pri:'P1', fecha:'15 Abr'},{name:'El Fogón Llanero', pri:'P0', fecha:'11 Abr'}],
+      contactado:  [{name:'Asadero Las Brasas', pri:'P1', fecha:'7 Abr'},{name:'Restaurante Veracruz', pri:'P1', fecha:'9 Abr'},{name:'Parrilla y Sazón', pri:'P0', fecha:'6 Abr'}],
+      negociacion: [{name:'Restaurante El Portal', pri:'P0', fecha:'2 Abr'},{name:'La Mesa Redonda', pri:'P1', fecha:'5 Abr'}],
+      cerrado:     [{name:'Restaurante Palermo', pri:'P1', fecha:'Cerrado 21 Mar'},{name:'Fonda Casa Grande', pri:'P0', fecha:'Cerrado 17 Mar'}]
+    }
+  },
+  PC: {
+    name: 'Paula Casas', initials: 'PC', color: 'var(--amber)',
+    act: 13, pts: '21 pts', ops: 10, meta: '22%', metaClass: 'cov-bad', badge: '🚨 Faltan 47', pipeline_count: 13,
+    pipeline: {
+      prospecto:   [{name:'Restaurante La Fogata', pri:'P1', fecha:'15 Abr'},{name:'El Rancho Parrilla', pri:'P0', fecha:'20 Abr'},{name:'Asado & Grill Carbón', pri:'P1', fecha:'22 Abr'},{name:'Café & Bistró Central', pri:'P0', fecha:'28 Mar'}],
+      contactado:  [{name:'Taberna El Sabor', pri:'P1', fecha:'10 Abr'},{name:'Fonda Doña Rosa', pri:'P0', fecha:'18 Abr'},{name:'La Terraza Gourmet', pri:'P1', fecha:'25 Abr'}],
+      negociacion: [{name:'Restaurante El Bucanero', pri:'P0', fecha:'5 Abr'},{name:'Sazón de la Abuela', pri:'P1', fecha:'8 Abr'}],
+      cerrado:     [{name:'Restaurante La Brasa', pri:'P1', fecha:'Cerrado 22 Mar'}]
+    }
+  },
+  JM: {
+    name: 'Juan M.', initials: 'JM', color: 'var(--red)',
+    act: 7, pts: '8 pts', ops: 6, meta: '12%', metaClass: 'cov-bad', badge: '🚨 Faltan 53', pipeline_count: 7,
+    pipeline: {
+      prospecto:   [{name:'Restaurante El Balcón', pri:'P1', fecha:'20 Abr'},{name:'La Parrilla del Chef', pri:'P1', fecha:'25 Abr'}],
+      contactado:  [{name:'Fonda La Especial', pri:'P0', fecha:'14 Abr'},{name:'Café Literario', pri:'P1', fecha:'16 Abr'}],
+      negociacion: [{name:'Restaurante Las Palmas', pri:'P0', fecha:'6 Abr'}],
+      cerrado:     [{name:'El Rincón Sabroso', pri:'P1', fecha:'Cerrado 10 Mar'}]
+    }
+  },
+  AS: {
+    name: 'Ana S.', initials: 'AS', color: 'var(--text3)',
+    act: 2, pts: '3 pts', ops: 2, meta: '3%', metaClass: 'cov-bad', badge: '🚨 Faltan 58', pipeline_count: 2,
+    pipeline: {
+      prospecto:   [{name:'Restaurante Vista Hermosa', pri:'P1', fecha:'30 Abr'}],
+      contactado:  [{name:'Fonda El Encuentro', pri:'P0', fecha:'22 Abr'}],
+      negociacion: [],
+      cerrado:     []
+    }
+  },
+  MG: {
+    name: 'Marcos G.', initials: 'MG', color: '#0ea5e9',
+    act: 18, pts: '22 pts', ops: 8, meta: '45%', metaClass: 'cov-bad', badge: '⚠ Faltan 33', pipeline_count: 27,
+    pipeline: {
+      prospecto:   [{name:'Restaurante El Parque', pri:'P1', fecha:'14 Abr'},{name:'Asadero La Leña', pri:'P0', fecha:'10 Abr'},{name:'Café Bar Zentral', pri:'P1', fecha:'19 Abr'}],
+      contactado:  [{name:'El Fogón del Chef', pri:'P1', fecha:'6 Abr'},{name:'Restaurante Tropical', pri:'P0', fecha:'9 Abr'}],
+      negociacion: [{name:'La Parrilla del Río', pri:'P0', fecha:'3 Abr'},{name:'Restaurante Don Jorge', pri:'P1', fecha:'7 Abr'}],
+      cerrado:     [{name:'Fonda Las Flores', pri:'P1', fecha:'Cerrado 19 Mar'}]
+    }
+  },
+  VR: {
+    name: 'Valentina R.', initials: 'VR', color: '#10b981',
+    act: 31, pts: '35 pts', ops: 14, meta: '55%', metaClass: 'cov-warn', badge: '⚠ Faltan 27', pipeline_count: 33,
+    pipeline: {
+      prospecto:   [{name:'Restaurante La Cumbre', pri:'P1', fecha:'12 Abr'},{name:'Café del Barrio', pri:'P0', fecha:'8 Abr'},{name:'El Rincón Paisa', pri:'P1', fecha:'15 Abr'},{name:'Restaurante Saveur', pri:'P0', fecha:'18 Abr'}],
+      contactado:  [{name:'Asadero Los Pinos', pri:'P1', fecha:'5 Abr'},{name:'Restaurante La Plaza', pri:'P0', fecha:'7 Abr'},{name:'Fonda El Trigal', pri:'P1', fecha:'11 Abr'}],
+      negociacion: [{name:'Restaurante Buen Gusto', pri:'P0', fecha:'2 Abr'},{name:'El Carbón Vivo', pri:'P1', fecha:'4 Abr'},{name:'Bistró 360', pri:'P0', fecha:'6 Abr'}],
+      cerrado:     [{name:'Restaurante La Cantera', pri:'P1', fecha:'Cerrado 21 Mar'},{name:'Fonda El Maizal', pri:'P0', fecha:'Cerrado 16 Mar'}]
+    }
+  }
+};
+
+function priColor(p) {
+  return p === 'P0' ? 'var(--amber)' : 'var(--accent)';
+}
+
+function renderCard(opp, cerrado) {
+  const nameStyle = cerrado ? `style="color:var(--green)"` : '';
+  const prefix = cerrado ? '✓ ' : '';
+  return `<div class="opp-card" ${cerrado ? 'style="border-color:rgba(34,197,94,0.2)"' : ''}>
+    <div class="opp-name" ${nameStyle}>${prefix}${opp.name}</div>
+    <div class="opp-meta">
+      <span class="opp-date">📅 ${opp.fecha}</span>
+      <span class="opp-hunter" style="background:${priColor(opp.pri)};color:white;padding:1px 6px;border-radius:4px;font-weight:600">${opp.pri}</span>
+    </div>
+  </div>`;
+}
+
+function selectHunter(code) {
+  const h = hunterData[code];
+  if (!h) return;
+
+  // Update tab buttons
+  const pipelineColors = { CR: 'var(--red)', LP: 'var(--red)', PC: 'var(--red)', JM: 'var(--red)', AS: 'var(--red)', MG: 'var(--amber)', VR: 'var(--amber)' };
+  Object.keys(hunterData).forEach(k => {
+    const btn = document.getElementById('tab-' + k);
+    if (!btn) return;
+    const hd = hunterData[k];
+    const isActive = k === code;
+    btn.className = isActive ? 'btn btn-primary' : 'btn btn-ghost';
+    btn.style.cssText = 'display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 16px';
+    btn.innerHTML = `<span>${hd.name}</span><span style="font-size:10px;color:${isActive ? 'rgba(255,255,255,0.75)' : pipelineColors[k]}">${hd.pipeline_count} en pipeline</span>`;
+  });
+
+  // Update summary card
+  const av = document.getElementById('hs-avatar');
+  av.textContent = h.initials;
+  av.style.background = h.color;
+  document.getElementById('hs-name').textContent = h.name;
+  document.getElementById('hs-pipeline').textContent = h.pipeline_count;
+  document.getElementById('hs-pipeline').style.color = h.metaClass === 'cov-good' ? 'var(--green)' : h.metaClass === 'cov-warn' ? 'var(--amber)' : 'var(--red)';
+  document.getElementById('hs-act').textContent = h.act;
+  document.getElementById('hs-pts').textContent = h.pts;
+  document.getElementById('hs-ops').textContent = h.ops;
+  const metaEl = document.getElementById('hs-meta');
+  metaEl.textContent = h.meta;
+  metaEl.style.color = h.metaClass === 'cov-good' ? 'var(--green)' : h.metaClass === 'cov-warn' ? 'var(--amber)' : 'var(--red)';
+  document.getElementById('hs-badge').innerHTML = `<div class="coverage-badge ${h.metaClass}">${h.badge}</div>`;
+
+  // Render kanban columns
+  ['prospecto','contactado','negociacion','cerrado'].forEach(stage => {
+    const col = document.getElementById('lh-' + stage);
+    const opps = h.pipeline[stage] || [];
+    col.innerHTML = opps.map(o => renderCard(o, stage === 'cerrado')).join('');
+    document.getElementById('lh-count-' + stage).textContent = opps.length;
+  });
+}
+
+const rejCount = { pp: 1, p: 2, c: 2 };
+const rejTotal = { pp: 13, p: 16, c: 9 };
+
+function updateRejPct(key) {
+  const pct = rejTotal[key] > 0 ? Math.round((rejCount[key] / (rejCount[key] + rejTotal[key])) * 100) : 0;
+  const pctEl = document.getElementById('rej-' + key + '-pct');
+  const numEl = document.getElementById('rej-' + key + '-num');
+  if (pctEl) {
+    pctEl.textContent = pct + '%';
+    pctEl.style.color = pct >= 30 ? 'var(--red)' : pct >= 15 ? 'var(--amber)' : 'var(--green)';
+  }
+  if (numEl) numEl.textContent = rejCount[key] + ' de ' + (rejCount[key] + rejTotal[key]);
+}
+
+function rechazarLead(btn) {
+  const card = btn.closest('.opp-card');
+  if (!card) return;
+  const name = card.querySelector('.opp-name').textContent;
+  const parentId = card.parentElement.id;
+
+  // Increment rejection counter for the right column
+  const keyMap = { 'col-prospecto': 'pp', 'col-contactado': 'p', 'col-negociacion': 'c' };
+  const key = keyMap[parentId];
+  if (key) {
+    rejCount[key]++;
+    updateRejPct(key);
+  }
+
+  card.style.transition = 'opacity 0.3s, transform 0.3s';
+  card.style.opacity = '0';
+  card.style.transform = 'translateX(8px)';
+  setTimeout(() => {
+    card.remove();
+    updateCounts();
+    showToast('✕ ' + name + ' marcado como rechazado');
+  }, 300);
+}
+
+function marcarListo(id) {
+  const card = document.querySelector(`[data-id="${id}"]`);
+  if (!card) return;
+  card.style.transition = 'opacity 0.3s';
+  card.style.opacity = '0';
+  setTimeout(() => {
+    card.remove();
+    showToast('✓ Recordatorio completado');
+  }, 300);
+}
+
+function posponer(id) {
+  const card = document.querySelector(`[data-id="${id}"]`);
+  if (!card) return;
+  const timeEl = card.querySelector('.reminder-time');
+  if (timeEl) timeEl.style.color = 'var(--amber)';
+  showToast('↻ Pospuesto para mañana');
+}
+
+function editReminder(id) {
+  openModal('modal-reminder');
+}
+
+function agendarHandoffDesdeOpp() {
+  const nombre    = document.getElementById('modal-opp-title').textContent;
+  const inicio    = document.getElementById('opp-inicio-op').value;
+  const postventa = document.getElementById('opp-postventa').value || 'Por asignar';
+
+  if (!inicio) { document.getElementById('opp-inicio-op').focus(); showToast('⚠ Ingresa la fecha de inicio de operación'); return; }
+
+  const dt    = inicio.replace(/-/g,'') + 'T090000';
+  const dtEnd = inicio.replace(/-/g,'') + 'T100000';
+  const title   = encodeURIComponent('Handoff: ' + nombre);
+  const details = encodeURIComponent('Entrega de hunting a post venta.\nResponsable: ' + postventa + '\nAliado: ' + nombre);
+  window.open(`https://calendar.google.com/calendar/r/eventedit?text=${title}&dates=${dt}/${dtEnd}&details=${details}`, '_blank');
+  showToast('🤝 Handoff agendado en Google Calendar');
+}
+
+function actualizarInicioOp(input, nombre) {
+  showToast('📅 Fecha de operación guardada para ' + nombre);
+}
+
+function abrirHandoffDesdecierre(nombre, fechaStr) {
+  if (!fechaStr) { showToast('⚠ Selecciona primero la fecha de inicio de operación'); return; }
+  const dt    = fechaStr.replace(/-/g,'') + 'T090000';
+  const dtEnd = fechaStr.replace(/-/g,'') + 'T100000';
+  const title   = encodeURIComponent('Handoff: ' + nombre);
+  const details = encodeURIComponent('Entrega del aliado al equipo de post venta.\nInicio de operación: ' + new Date(fechaStr + 'T12:00:00').toLocaleDateString('es-CO', {day:'numeric',month:'long',year:'numeric'}));
+  window.open(`https://calendar.google.com/calendar/r/eventedit?text=${title}&dates=${dt}/${dtEnd}&details=${details}`, '_blank');
+  showToast('📅 Abriendo Google Calendar para el Handoff...');
+}
+
+function guardarHandoff() {
+  const comercio  = document.getElementById('hf-comercio').value;
+  const inicio    = document.getElementById('hf-inicio').value;
+  const postventa = document.getElementById('hf-postventa').value || 'Por asignar';
+  const notas     = document.getElementById('hf-notas').value || 'Handoff de aliado activado';
+
+  if (!inicio) { document.getElementById('hf-inicio').focus(); return; }
+
+  const dt    = inicio.replace(/-/g,'') + 'T090000';
+  const dtEnd = inicio.replace(/-/g,'') + 'T100000';
+  const title   = encodeURIComponent('Handoff: ' + comercio);
+  const details = encodeURIComponent('Responsable post venta: ' + postventa + '\n\n' + notas);
+  const url = `https://calendar.google.com/calendar/r/eventedit?text=${title}&dates=${dt}/${dtEnd}&details=${details}`;
+  window.open(url, '_blank');
+
+  closeModal('modal-handoff');
+  showToast('🤝 Handoff registrado y abierto en Google Calendar');
+}
+
+function abrirHandoffGoogle(comercio, fechaLabel) {
+  const title   = encodeURIComponent('Handoff: ' + comercio);
+  const details = encodeURIComponent('Entrega del aliado al equipo de post venta. Inicio de operación: ' + fechaLabel);
+  const url = `https://calendar.google.com/calendar/r/eventedit?text=${title}&details=${details}`;
+  window.open(url, '_blank');
+  showToast('📅 Abriendo Google Calendar...');
+}
+
+function guardarRecordatorioOpp() {
+  const nota = document.getElementById('opp-rem-nota').value.trim() || 'Hacer seguimiento';
+  const fecha = document.getElementById('opp-rem-fecha').value;
+  const hora = document.getElementById('opp-rem-hora').value || '09:00';
+  const nombre = document.getElementById('modal-opp-title').textContent;
+
+  if (!fecha) { document.getElementById('opp-rem-fecha').focus(); return; }
+
+  // Update status label
+  const fechaObj = new Date(fecha + 'T12:00:00');
+  const label = fechaObj.toLocaleDateString('es-CO', {weekday:'short', day:'numeric', month:'short'});
+  document.getElementById('opp-rem-status').textContent = '✓ ' + label + ' · ' + hora;
+  document.getElementById('opp-rem-status').style.color = 'var(--green)';
+
+  // Open Google Calendar
+  const dt = fecha.replace(/-/g,'') + 'T' + hora.replace(':','') + '00';
+  const horaFin = String(parseInt(hora.split(':')[0]) + 1).padStart(2,'0') + ':' + hora.split(':')[1];
+  const dtEnd = fecha.replace(/-/g,'') + 'T' + horaFin.replace(':','') + '00';
+  const title = encodeURIComponent('Seguimiento: ' + nombre);
+  const details = encodeURIComponent(nota);
+  window.open(`https://calendar.google.com/calendar/r/eventedit?text=${title}&dates=${dt}/${dtEnd}&details=${details}`, '_blank');
+
+  showToast('📅 Abierto en Google Calendar');
+}
+
+let _remId = null;
+let _remNombre = '';
+
+function abrirRecordatorio(id, nombre) {
+  _remId = id;
+  _remNombre = nombre;
+  document.getElementById('rem-comercio-label').textContent = '📋 ' + nombre;
+  document.getElementById('rem-nota').value = '';
+  document.getElementById('rem-fecha').value = new Date().toISOString().split('T')[0];
+  document.getElementById('rem-hora').value = '09:00';
+  openModal('modal-reminder');
+}
+
+function crearRecordatorio() {
+  const nota = document.getElementById('rem-nota').value.trim() || 'Hacer seguimiento';
+  const fecha = document.getElementById('rem-fecha').value;
+  const hora = document.getElementById('rem-hora').value || '09:00';
+
+  if (!fecha) { document.getElementById('rem-fecha').focus(); return; }
+
+  // Show inline badge on the card
+  const inlineEl = document.getElementById('reminder-' + _remId);
+  if (inlineEl) {
+    const fechaObj = new Date(fecha + 'T12:00:00');
+    const label = fechaObj.toLocaleDateString('es-CO', {weekday:'short', day:'numeric', month:'short'});
+    inlineEl.className = 'reminder-inline visible';
+    inlineEl.innerHTML = `<span>🔔</span><span class="ri-text">${nota} — ${label} ${hora}</span><span class="ri-remove" onclick="event.stopPropagation();quitarRecordatorio(${_remId})">×</span>`;
+  }
+
+  // Open Google Calendar
+  const dt = fecha.replace(/-/g,'') + 'T' + hora.replace(':','') + '00';
+  const horaFin = String(parseInt(hora.split(':')[0]) + 1).padStart(2,'0') + ':' + hora.split(':')[1];
+  const dtEnd = fecha.replace(/-/g,'') + 'T' + horaFin.replace(':','') + '00';
+  const title = encodeURIComponent('Seguimiento: ' + _remNombre);
+  const details = encodeURIComponent(nota);
+  const url = `https://calendar.google.com/calendar/r/eventedit?text=${title}&dates=${dt}/${dtEnd}&details=${details}`;
+  window.open(url, '_blank');
+
+  closeModal('modal-reminder');
+  showToast('📅 Recordatorio creado y enviado a Google Calendar');
+}
+
+function quitarRecordatorio(id) {
+  const el = document.getElementById('reminder-' + id);
+  if (el) { el.className = 'reminder-inline'; el.innerHTML = ''; }
+  showToast('🗑 Recordatorio eliminado');
+}
+
+const newToday = { p: 0, c: 2 }; // c already has 2 nuevos today
+const NEW_GOAL = 3;
+
+function updateNewToday(key) {
+  const done = newToday[key];
+  const numEl = document.getElementById('new-' + key + '-num');
+  const dotsEl = document.getElementById('new-' + key + '-dots');
+  if (!numEl || !dotsEl) return;
+  numEl.textContent = done + ' / ' + NEW_GOAL;
+  // Update dots
+  const dots = dotsEl.querySelectorAll('div');
+  dots.forEach((d, i) => {
+    d.style.opacity = i < done ? '1' : '0.4';
+  });
+}
+updateNewToday('p');
+updateNewToday('c');
+
+// Hook into agregarOportunidad to tick nuevos counter
+const _newOrigAgregar = agregarOportunidad;
+window.agregarOportunidad = function() {
+  const etapa = document.getElementById('inp-etapa').value;
+  if (etapa === 'prospecto' && newToday.p < NEW_GOAL) { newToday.p++; updateNewToday('p'); }
+  if (etapa === 'contactado' && newToday.c < NEW_GOAL) { newToday.c++; updateNewToday('c'); }
+  _newOrigAgregar();
+};
+
+// ===================== TIMER CHIPS (30-day countdown) =====================
+function renderTimerChip(chipEl) {
+  const days = parseInt(chipEl.dataset.days);
+  if (isNaN(days)) return;
+  let cls, icon;
+  if (days > 4)      { cls = 'timer-ok';   icon = '⏱'; }
+  else if (days > 1) { cls = 'timer-warn'; icon = '⏳'; }
+  else               { cls = 'timer-crit'; icon = '🔴'; }
+  chipEl.className = 'timer-chip ' + cls;
+  const label = days <= 0 ? '¡Vencido!' : days === 1 ? '1 día restante' : days + ' días restantes';
+  chipEl.innerHTML = icon + ' ' + label + ' / 7';
+}
+
+function renderAllTimers() {
+  document.querySelectorAll('.timer-chip').forEach(renderTimerChip);
+}
+renderAllTimers();
+
+// ===================== RD / CP DAILY TABLE =====================
+const rdcpData = {
+  'Carlos R.':   { rd:[5,4,6,4,5], cp:[4,3,4,3,4], color:'var(--accent)',   initials:'CR', bg:'var(--accent)' },
+  'Laura P.':    { rd:[4,5,4,5,4], cp:[3,4,3,3,3], color:'#a855f7',         initials:'LP', bg:'#a855f7' },
+  'Paula Casas': { rd:[3,4,3,3,4], cp:[2,3,2,3,2], color:'var(--amber)',    initials:'PC', bg:'var(--amber)' },
+  'Juan M.':     { rd:[2,2,3,2,2], cp:[1,2,1,1,2], color:'var(--red)',      initials:'JM', bg:'var(--red)' },
+  'Ana S.':      { rd:[1,2,1,1,1], cp:[0,1,1,0,1], color:'var(--text3)',    initials:'AS', bg:'var(--text3)' },
+};
+const rdcpDays = ['L 17','M 18','X 19','J 20','V 21'];
+
+function dotColor(val, goal) {
+  if (val >= goal)     return 'var(--green)';
+  if (val >= goal - 1) return 'var(--amber)';
+  return 'var(--red)';
+}
+
+function renderRDCP() {
+  const wrap = document.getElementById('rdcp-cards');
+  if (!wrap) return;
+  wrap.innerHTML = '';
+
+  Object.entries(rdcpData).forEach(([name, d]) => {
+    const totalRD = d.rd.reduce((a,b)=>a+b,0);
+    const totalCP = d.cp.reduce((a,b)=>a+b,0);
+    const tRDc = dotColor(totalRD, 20);
+    const tCPc = dotColor(totalCP, 15);
+
+    // Day dots row
+    let rdDots = '', cpDots = '';
+    rdcpDays.forEach((day, i) => {
+      const rc = dotColor(d.rd[i], 4);
+      const cc = dotColor(d.cp[i], 3);
+      rdDots += `<div style="display:flex;flex-direction:column;align-items:center;gap:3px;flex:1">
+        <div style="font-size:10px;color:var(--text3)">${day}</div>
+        <div style="width:28px;height:28px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:${rc};background:${rc === 'var(--green)' ? 'var(--green-bg)' : rc === 'var(--amber)' ? 'var(--amber-bg)' : 'var(--red-bg)'}">${d.rd[i]}</div>
+      </div>`;
+      cpDots += `<div style="display:flex;flex-direction:column;align-items:center;gap:3px;flex:1">
+        <div style="font-size:10px;color:transparent">${day}</div>
+        <div style="width:28px;height:28px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:${cc};background:${cc === 'var(--green)' ? 'var(--green-bg)' : cc === 'var(--amber)' ? 'var(--amber-bg)' : 'var(--red-bg)'}">${d.cp[i]}</div>
+      </div>`;
+    });
+
+    wrap.innerHTML += `
+    <div style="background:var(--bg3);border-radius:var(--radius);padding:14px;border:1px solid var(--border)">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+        <div style="display:flex;align-items:center;gap:8px">
+          <div style="width:28px;height:28px;border-radius:50%;background:${d.bg};display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:white">${d.initials}</div>
+          <span style="font-weight:600;font-size:13px">${name}</span>
+        </div>
+        <div style="display:flex;gap:8px">
+          <div style="text-align:center;padding:4px 10px;background:var(--bg4);border-radius:6px">
+            <div style="font-size:10px;color:var(--text3)">RD Total</div>
+            <div style="font-size:14px;font-weight:700;color:${tRDc}">${totalRD}<span style="font-size:10px;color:var(--text3)">/20</span></div>
+          </div>
+          <div style="text-align:center;padding:4px 10px;background:var(--bg4);border-radius:6px">
+            <div style="font-size:10px;color:var(--text3)">CP Total</div>
+            <div style="font-size:14px;font-weight:700;color:${tCPc}">${totalCP}<span style="font-size:10px;color:var(--text3)">/15</span></div>
+          </div>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:6px">
+        <div style="display:flex;align-items:center;gap:8px">
+          <div style="font-size:10px;color:var(--text3);font-weight:500;width:24px;text-align:right">RD</div>
+          <div style="display:flex;gap:4px;flex:1">${rdDots}</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px">
+          <div style="font-size:10px;color:var(--text3);font-weight:500;width:24px;text-align:right">CP</div>
+          <div style="display:flex;gap:4px;flex:1">${cpDots}</div>
+        </div>
+      </div>
+    </div>`;
+  });
+}
+renderRDCP();
+
+// ===================== COUNTDOWN GOALS =====================
+const cdGoals  = { p: 3, c: 3, n: 4, z: 20 };
+const cdDone   = { p: 0, c: 2, n: 0, z: 1 };
+
+function renderCountdown(key) {
+  const goal = cdGoals[key];
+  const done = cdDone[key];
+  const left = Math.max(0, goal - done);
+
+  // Cerrado uses a simpler number display
+  if (key === 'z') {
+    const numEl = document.getElementById('cd-z-num');
+    if (!numEl) return;
+    if (left === 0) {
+      numEl.textContent = '✓';
+      numEl.style.color = 'var(--green)';
+    } else {
+      numEl.textContent = '-' + left;
+      numEl.style.color = left > 10 ? 'var(--red)' : left > 5 ? 'var(--amber)' : 'var(--green)';
+    }
+    return;
+  }
+
+  const dotsEl = document.getElementById('cd-' + key + '-dots');
+  const numEl  = document.getElementById('cd-' + key + '-num');
+  if (!dotsEl || !numEl) return;
+
+  // Dots
+  dotsEl.innerHTML = '';
+  for (let i = 0; i < goal; i++) {
+    const d = document.createElement('div');
+    d.style.cssText = `width:7px;height:7px;border-radius:50%;transition:all 0.3s;flex-shrink:0;`;
+    if (i < done) {
+      d.style.background = 'var(--green)';
+    } else {
+      d.style.background = 'var(--bg2)';
+      d.style.border = '1.5px solid var(--text3)';
+    }
+    dotsEl.appendChild(d);
+  }
+
+  // Number + color
+  if (left === 0) {
+    numEl.textContent = '✓';
+    numEl.style.color = 'var(--green)';
+  } else {
+    numEl.textContent = '-' + left;
+    numEl.style.color = left >= goal ? 'var(--red)' : left === 1 ? 'var(--amber)' : 'var(--red)';
+  }
+}
+
+function tickCountdown(key) {
+  if (cdDone[key] < cdGoals[key]) {
+    cdDone[key]++;
+    renderCountdown(key);
+  }
+}
+
+// Hook into avanzarEtapa
+const _cdOrigAvanzar = avanzarEtapa;
+window.avanzarEtapa = function(id) {
+  const card = event ? event.target.closest('.opp-card') : null;
+  if (card) {
+    const cols = ['col-prospecto','col-contactado','col-negociacion','col-cerrado'];
+    const idx = cols.indexOf(card.parentElement.id);
+    if (idx === 0) tickCountdown('p'); // moved out of prospecto → tick prospecto
+    if (idx === 1) tickCountdown('c'); // moved out of contactado → tick contactado
+    if (idx === 2) tickCountdown('n'); // moved out of negociacion → tick negociacion
+  }
+  _cdOrigAvanzar(id);
+};
+
+// Hook into agregarOportunidad
+const _cdOrigAgregar = agregarOportunidad;
+window.agregarOportunidad = function() {
+  const etapa = document.getElementById('inp-etapa').value;
+  if (etapa === 'prospecto') tickCountdown('p');
+  else if (etapa === 'contactado') tickCountdown('c');
+  else if (etapa === 'negociacion') tickCountdown('n');
+  _cdOrigAgregar();
+};
+
+renderCountdown('p');
+renderCountdown('c');
+renderCountdown('n');
+renderCountdown('z');
+
+// ===================== DAILY GOAL COUNTERS =====================
+const DAILY_GOALS = { prospecto: 3, contactado: 3, negociacion: 4 };
+const dailyDone   = { prospecto: 0, contactado: 2, negociacion: 0 }; // 2 contactados ya hechos hoy
+
+function renderDailyGoal(stage) {
+  const goal = DAILY_GOALS[stage];
+  const done = dailyDone[stage] || 0;
+  const left = Math.max(0, goal - done);
+  const pct  = done / goal;
+
+  const colors = { prospecto: 'var(--text3)', contactado: 'var(--blue)', negociacion: 'var(--amber)' };
+  const dotColor = colors[stage];
+
+  // Text
+  const textEl = document.getElementById('daily-' + stage[0] + (stage === 'negociacion' ? 'n' : stage[0] === 'p' ? 'p' : 'c') + '-text');
+  const dotsEl = document.getElementById('daily-' + stage[0] + (stage === 'negociacion' ? 'n' : stage[0] === 'p' ? 'p' : 'c') + '-dots');
+
+  // simpler: use specific IDs
+  const idMap = { prospecto: 'p', contactado: 'c', negociacion: 'n' };
+  const key = idMap[stage];
+  const tEl = document.getElementById('daily-' + key + '-text');
+  const dEl = document.getElementById('daily-' + key + '-dots');
+
+  if (!tEl || !dEl) return;
+
+  if (left === 0) {
+    tEl.textContent = '✓ Meta cumplida';
+    tEl.style.color = 'var(--green)';
+  } else {
+    tEl.textContent = 'Faltan ' + left;
+    tEl.style.color = left >= goal ? 'var(--red)' : left === 1 ? 'var(--amber)' : 'var(--red)';
+  }
+
+  // Dots
+  dEl.innerHTML = '';
+  for (let i = 0; i < goal; i++) {
+    const d = document.createElement('div');
+    d.style.cssText = `width:8px;height:8px;border-radius:50%;transition:all 0.3s;`;
+    if (i < done) {
+      d.style.background = dotColor;
+      d.style.border = '1.5px solid ' + dotColor;
+    } else {
+      d.style.background = 'var(--bg2)';
+      d.style.border = '1.5px solid var(--text3)';
+    }
+    dEl.appendChild(d);
+  }
+}
+
+function incrementDaily(stage) {
+  if (!dailyDone[stage] && dailyDone[stage] !== 0) return;
+  const goal = DAILY_GOALS[stage];
+  if (dailyDone[stage] < goal) {
+    dailyDone[stage]++;
+    renderDailyGoal(stage);
+  }
+}
+
+// Init all counters
+renderDailyGoal('prospecto');
+renderDailyGoal('contactado');
+renderDailyGoal('negociacion');
+
+// Init with first hunter
+selectHunter('CR');
+
+const remDate = document.getElementById('rem-fecha');
+if (remDate) remDate.value = new Date().toISOString().split('T')[0];
+const oppRemDate = document.getElementById('opp-rem-fecha');
+if (oppRemDate) oppRemDate.value = new Date().toISOString().split('T')[0];
+const hfActiv = document.getElementById('hf-activacion');
+if (hfActiv) hfActiv.value = new Date().toISOString().split('T')[0];
+const hfInicio = document.getElementById('hf-inicio');
+if (hfInicio) {
+  const d = new Date(); d.setDate(d.getDate() + 7);
+  hfInicio.value = d.toISOString().split('T')[0];
+}
+</script>
+<!-- ===================== MODAL: REGISTRAR HANDOFF ===================== -->
+<div class="modal-overlay" id="modal-handoff" onclick="closeModalIfOverlay(event,'modal-handoff')">
+  <div class="modal" style="max-width:480px">
+    <div class="modal-header">
+      <div class="modal-title">🤝 Registrar Handoff</div>
+      <div class="modal-close" onclick="closeModal('modal-handoff')">×</div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Aliado / comercio</label>
+      <select class="form-select" id="hf-comercio">
+        <option>Restaurante La Brasa</option>
+        <option>Restaurante El Bucanero</option>
+        <option>Sazón de la Abuela</option>
+        <option>Fonda Doña Rosa</option>
+        <option>La Terraza Gourmet</option>
+      </select>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+      <div class="form-group">
+        <label class="form-label">Fecha de activación</label>
+        <input class="form-input" id="hf-activacion" type="date">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Inicio de operación</label>
+        <input class="form-input" id="hf-inicio" type="date">
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Contacto post venta responsable</label>
+      <select class="form-select" id="hf-postventa">
+        <option value="">Sin asignar</option>
+        <option>Sofía M.</option>
+        <option>Martín R.</option>
+        <option>Camila V.</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Notas de entrega</label>
+      <textarea class="form-input" id="hf-notas" rows="3" placeholder="Ej: El aliado requiere capacitación el día del arranque. Contacto principal: Andrés 300 123 4567..." style="resize:none;line-height:1.5;font-size:13px"></textarea>
+    </div>
+
+    <div style="padding:12px;background:var(--blue-bg);border:1px solid rgba(59,130,246,0.2);border-radius:var(--radius);margin-bottom:16px;font-size:12px;color:var(--blue)">
+      📅 Al guardar se abrirá Google Calendar con el evento de handoff prellenado para que lo envíes al equipo de post venta.
+    </div>
+
+    <div style="display:flex;gap:10px">
+      <button class="btn btn-ghost" style="flex:1" onclick="closeModal('modal-handoff')">Cancelar</button>
+      <button class="btn btn-primary" style="flex:2;justify-content:center;gap:7px" onclick="guardarHandoff()">
+        <span>🤝</span> Guardar y agendar en Google Calendar
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== MODAL: RECORDATORIO NEGOCIACIÓN ===================== -->
+<div class="modal-overlay" id="modal-reminder" onclick="closeModalIfOverlay(event,'modal-reminder')">
+  <div class="modal" style="max-width:400px">
+    <div class="modal-header">
+      <div class="modal-title">🔔 Programar rellamada</div>
+      <div class="modal-close" onclick="closeModal('modal-reminder')">×</div>
+    </div>
+    <div style="padding:10px 14px;background:var(--bg3);border-radius:var(--radius);margin-bottom:16px;font-size:13px;font-weight:500" id="rem-comercio-label">—</div>
+    <div class="form-group">
+      <label class="form-label">Nota de seguimiento</label>
+      <textarea class="form-input" id="rem-nota" rows="2" placeholder="Ej: Llamar a Andrés para confirmar condiciones..." style="resize:none;line-height:1.5"></textarea>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+      <div class="form-group">
+        <label class="form-label">Fecha</label>
+        <input class="form-input" id="rem-fecha" type="date">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Hora</label>
+        <input class="form-input" id="rem-hora" type="time" value="09:00">
+      </div>
+    </div>
+    <div style="display:flex;gap:10px;margin-top:4px">
+      <button class="btn btn-ghost" style="flex:1" onclick="closeModal('modal-reminder')">Cancelar</button>
+      <button class="btn btn-primary" style="flex:2;gap:7px" onclick="crearRecordatorio()">
+        <span style="font-size:15px">📅</span> Guardar y abrir Google Calendar
+      </button>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>
